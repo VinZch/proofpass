@@ -36,6 +36,7 @@ export async function checkBaseBrowser(suppliedBrowser) {
     }
   });
   let browser;
+  const contexts = [];
   try {
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     const base = 'http://127.0.0.1:' + server.address().port;
@@ -59,11 +60,16 @@ export async function checkBaseBrowser(suppliedBrowser) {
       rpcUrl: '/rpc',
     };
     browser = suppliedBrowser || (await launchChromium());
+    async function createContext(options) {
+      const context = await browser.newContext(options);
+      contexts.push(context);
+      return context;
+    }
     const errors = [];
     let holdReceipt = false;
     let pendingHash;
     async function createSession(address) {
-      const ctx = await browser.newContext({
+      const ctx = await createContext({
         viewport: { width: 1360, height: 1000 },
         acceptDownloads: true,
       });
@@ -210,7 +216,7 @@ export async function checkBaseBrowser(suppliedBrowser) {
       await b.page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
       false,
     );
-    const c = await browser.newContext();
+    const c = await createContext();
     await c.route('**/chain/config.json', (route) =>
       route.fulfill({
         json: {
@@ -295,9 +301,16 @@ export async function checkBaseBrowser(suppliedBrowser) {
       'Browser checks passed; outputs written to artifacts/test-output/ (not evidence/).',
     );
   } finally {
-    if (!suppliedBrowser) await browser?.close();
-    await new Promise((resolve) => server.close(resolve));
-    await evm.disconnect();
+    try {
+      if (suppliedBrowser) await Promise.all(contexts.map((context) => context.close()));
+      else await browser?.close();
+    } finally {
+      await new Promise((resolve) => {
+        server.close(resolve);
+        server.closeAllConnections();
+      });
+      await evm.disconnect();
+    }
   }
 }
 
