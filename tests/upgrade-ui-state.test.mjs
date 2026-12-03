@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { webcrypto } from 'node:crypto';
+import { credentialDrafts, recoverDraft } from '../shared/drafts.js';
+import { saltedHash } from '../shared/commitment.js';
+import { recordStatus } from '../upgrade/protocol.js';
 
 // Execute the actual UI module. Only its imports are replaced with controlled
 // external dependencies: these tests exercise UI state, not EVM/crypto behavior.
@@ -79,6 +82,7 @@ function proposal(id = 41) {
 function verification() {
   return {
     technicalPass: true,
+    verdict: 'pass',
     status: '有效',
     integrity: true,
     keyEpoch: 7,
@@ -183,7 +187,15 @@ function dom() {
       this.children.push(child);
       return child;
     }
+    get textContent() {
+      return this._text + this.children.map((child) => child.textContent ?? '').join('');
+    }
+    set textContent(value) {
+      this._text = String(value);
+      this.children = [];
+    }
     replaceChildren(...children) {
+      this.textContent = '';
       this.children = children;
     }
     add(child) {
@@ -256,9 +268,13 @@ async function boot({ storage = memoryStorage(), overrides = {} } = {}) {
   const calls = [];
   const behavior = {
     connect: async () => ACCOUNT,
-    role: async () => '治理成员',
+    role: async () => '治理成员 · 签发方',
     snapshot: async (org) => snapshot(org),
     proposal: async (id) => proposal(id),
+    latestBlock: async () => ({
+      number: '0x1',
+      timestamp: '0x' + Math.floor(Date.now() / 1000).toString(16),
+    }),
     verify: async () => verification(),
     send: async () => {
       throw new Error('unexpected write in UI test');
@@ -298,6 +314,7 @@ async function boot({ storage = memoryStorage(), overrides = {} } = {}) {
     'role',
     'snapshot',
     'proposal',
+    'latestBlock',
     'send',
     'getReceipt',
     'getDeploymentInfo',
@@ -365,11 +382,28 @@ async function boot({ storage = memoryStorage(), overrides = {} } = {}) {
       return timerId;
     },
     clearTimeout: (id) => timers.delete(id),
+    setInterval() {},
     fetch: async (url) => {
       assert.ok(['config.json', 'abi.json'].includes(url), 'no external requests in UI tests');
       return { ok: true, json: async () => (url === 'config.json' ? config : []) };
     },
     GovernedAdapter: FakeAdapter,
+    recordStatus,
+    saltedHash,
+    orgAddressBook: () => ({ read: () => [] }),
+    walletDiscovery: () => async () => wallet,
+    credentialDrafts: (config, validate) => credentialDrafts(config, validate, () => storage),
+    recoverDraft,
+    renderDrafts: (panel, drafts) => {
+      panel.hidden = drafts.entries().length === 0;
+    },
+    credentialDrop() {},
+    confirmAction: async () => true,
+    downloadJson() {},
+    fields: (rows) => ({ textContent: rows.flat().join(' ') }),
+    renderVerdict: (el, value, rows) => {
+      el.textContent = value.status + ' ' + rows.flat().join(' ');
+    },
     ZERO,
     validatePackage: (value) => {
       if (!value?.payload) throw new Error('invalid package');
@@ -382,7 +416,7 @@ async function boot({ storage = memoryStorage(), overrides = {} } = {}) {
     is32: (value) => /^0x[0-9a-f]{64}$/.test(value) && value !== ZERO,
     isAddress: (value) => /^0x[0-9a-f]{40}$/.test(value) && value !== '0x' + '0'.repeat(40),
   });
-  const source = appSource.replace(/^import [^\n]+;\s*$/gm, '');
+  const source = appSource.replace(/^import\s+[\s\S]*?\bfrom\s+['"][^'"]+['"];\s*/gm, '');
   await new vm.Script(`(async()=>{\n${source}\n})()`, { filename: 'upgrade/app.js' }).runInContext(
     context,
   );
@@ -507,13 +541,10 @@ test('升级 UI：钱包事件使等待中的连接和角色查询失效', async
         !ui.get('role').textContent.includes(ACCOUNT),
         'obsolete connection must not reappear',
       );
-      const before = ui.calls.filter((c) => c.method === 'proposal').length;
       await ui.click('read-proposal');
-      assert.equal(
-        ui.calls.filter((c) => c.method === 'proposal').length,
-        before,
-        'obsolete account must not authorize proposal reads',
-      );
+      const last = ui.calls.filter((c) => c.method === 'proposal').at(-1);
+      assert.equal(last.args[1], null, 'proposal is read anonymously after a stale connection');
+      assert.equal(ui.get('approve').disabled, true);
     });
 });
 
@@ -592,7 +623,9 @@ test('升级 UI：广播后失败保留哈希，刷新恢复后仅用只读接�
   await reloaded.click('check-transaction');
   assert.match(reloaded.get('transaction-status').textContent, /等待网络确认/);
   assert.ok(
-    reloaded.calls.every((call) => call.method === 'checkTransaction'),
+    reloaded.calls.every((call) =>
+      ['checkTransaction', 'getDeploymentInfo', 'latestBlock'].includes(call.method),
+    ),
     'receipt recovery must not connect a wallet or resend a transaction',
   );
 
@@ -622,7 +655,11 @@ test('升级 UI：广播后失败保留哈希，刷新恢复后仅用只读接�
   await reloaded.click('check-transaction');
   assert.match(reloaded.get('transaction-status').textContent, /交易成功/);
   assert.match(reloaded.get('transaction-status').textContent, /23456789/);
-  assert.ok(reloaded.calls.every((call) => call.method === 'checkTransaction'));
+  assert.ok(
+    reloaded.calls.every((call) =>
+      ['checkTransaction', 'getDeploymentInfo', 'latestBlock'].includes(call.method),
+    ),
+  );
   assert.equal(
     reloaded.get('report').disabled,
     true,
@@ -667,7 +704,9 @@ test('升级 UI：只读重查发现执行失败时保留交易定位且不显�
   assert.match(ui.get('transaction-status').textContent, /执行失败/);
   assert.ok(!ui.get('transaction-status').textContent.includes('已入块成功'));
   assert.deepEqual(
-    ui.calls.map((call) => call.method),
+    ui.calls
+      .filter((call) => !['getDeploymentInfo', 'latestBlock'].includes(call.method))
+      .map((call) => call.method),
     ['checkTransaction'],
   );
 });
@@ -786,4 +825,24 @@ test('升级 UI：处理提案不要求填写无关机构，也不刷新其他�
       assert.equal(ui.calls.filter((c) => c.method === 'snapshot').length, reads);
       assert.equal(ui.get('status').textContent, '提案已批准');
     });
+});
+
+test('升级 UI：签发回执已确认时，自动核验失败不会改写签发结论', async () => {
+  const ui = await boot();
+  await ui.click('connect');
+  ui.behavior.send = async () => ({
+    transactionHash: HASH,
+    confirmed: true,
+    receiptStatus: '0x1',
+    state: '已入块成功',
+  });
+  ui.behavior.verify = async () => {
+    throw new Error('RPC unavailable');
+  };
+  await ui.click('issue');
+  assert.match(ui.get('status').textContent, /签发成功.*手动查询/);
+  assert.equal(ui.get('status').classList.contains('error'), false);
+  assert.equal(ui.get('download').disabled, false);
+  assert.equal(ui.get('report').disabled, true);
+  assert.equal(ui.calls.filter((entry) => entry.method === 'send').length, 1);
 });

@@ -47,6 +47,14 @@ APP_FILES = (
     "chain/transaction.js",
     "chain/vendor/ethers.js",
     "chain/vendor/ethers-LICENSE.md",
+    "shared/addressbook.js",
+    "shared/commitment.js",
+    "shared/drafts.js",
+    "shared/share.js",
+    "shared/ui.js",
+    "shared/tokens.css",
+    "shared/vendor/qrcode.mjs",
+    "shared/vendor/qrcode-LICENSE.txt",
 )
 FILES = APP_FILES
 DOC_FILES = {"deployment/README-public.md": "README.md"}
@@ -67,7 +75,7 @@ def require(condition: bool, message: str) -> None:
         raise ValueError(message)
 
 
-def public_upgrade_html(source: str) -> str:
+def public_upgrade_html(source: str, config: dict) -> str:
     """Adapt only the release copy; the original local demo remains intact."""
     source = source.replace('../ProofPass_跨校证书核验实验室.html#demo-evidence', '#evidence')
     source = source.replace('../ProofPass_跨校证书核验实验室.html', '../index.html')
@@ -80,7 +88,10 @@ def public_upgrade_html(source: str) -> str:
         placeholder = f'<{tag} id="{element_id}" hidden' + (' href="#"' if tag == 'a' else '') + f'></{tag}>'
         source, count = re.subn(pattern, placeholder, source, flags=re.S)
         require(count == 1, f'upgrade/index.html: missing expected {element_id} placeholder')
-    source = source.replace('<noscript>', '<noscript><style>#evidence[hidden]{display:block!important}</style>', 1)
+    origins = [urlsplit(config[key]) for key in ("rpcUrl", "secondaryRpcUrl")]
+    connect = " ".join(f"{url.scheme}://{url.netloc}" for url in origins)
+    source, count = re.subn(r"connect-src 'self'[^;]*;", lambda _: f"connect-src 'self' {connect};", source)
+    require(count == 1, "upgrade/index.html: missing connect-src policy")
     require('127.0.0.1' not in source and '../chain/' not in source, 'Public HTML still links to a local/legacy entry')
     return source
 
@@ -107,19 +118,23 @@ def check_config(path: Path) -> dict:
         value = config.get(key, "")
         require(isinstance(value, str) and re.fullmatch(rf"0x[0-9a-fA-F]{{{digits}}}", value) is not None
                 and int(value[2:], 16) != 0, f"{path.name}: invalid {key}")
-    rpc = urlsplit(config.get("rpcUrl", ""))
-    require(rpc.scheme == "https" and bool(rpc.hostname), f"{path.name}: RPC must use a public HTTPS URL")
-    require(not rpc.username and not rpc.password and not rpc.query and not rpc.fragment,
-            f"{path.name}: RPC URL must not contain credentials, query secrets, or a fragment")
-    hostname = rpc.hostname.lower()
-    require(hostname not in LOCAL_HOSTS and "." in hostname and not hostname.endswith((".local", ".localhost")),
-            f"{path.name}: RPC must not point at a local host")
-    try:
-        address = ipaddress.ip_address(hostname)
-    except ValueError:
-        pass
-    else:
-        require(address.is_global, f"{path.name}: RPC address must be public")
+    hostnames = set()
+    for key in ("rpcUrl", "secondaryRpcUrl"):
+        rpc = urlsplit(config.get(key, ""))
+        require(rpc.scheme == "https" and bool(rpc.hostname), f"{path.name}: RPC must use a public HTTPS URL")
+        require(not rpc.username and not rpc.password and not rpc.query and not rpc.fragment,
+                f"{path.name}: RPC URL must not contain credentials, query secrets, or a fragment")
+        hostname = rpc.hostname.lower()
+        hostnames.add(hostname)
+        require(hostname not in LOCAL_HOSTS and "." in hostname and not hostname.endswith((".local", ".localhost")),
+                f"{path.name}: RPC must not point at a local host")
+        try:
+            address = ipaddress.ip_address(hostname)
+        except ValueError:
+            pass
+        else:
+            require(address.is_global, f"{path.name}: RPC address must be public")
+    require(len(hostnames) == 2, f"{path.name}: two distinct public RPC hosts are required")
     return config
 
 
@@ -188,7 +203,7 @@ def version_assets(name: str, content: str, version: str) -> str:
         if parts.scheme or parts.netloc:
             return match.group(0)
         target = local_target(name, url)
-        if target not in FILES or Path(target).suffix not in (".js", ".css"):
+        if target not in FILES or Path(target).suffix not in (".js", ".mjs", ".css"):
             return match.group(0)
         query = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True) if key != "v"]
         revised = parts._replace(query=urlencode([*query, ("v", version)])).geturl()
@@ -233,6 +248,8 @@ def check_references(staging: Path, names: list[str]) -> dict:
         if path.suffix in (".css", ".html"):
             urls.extend((match, False) for match in re.findall(r"url\(\s*['\"]?([^)'\"\s]+)", source))
         if path.suffix == ".js" and name != "chain/vendor/ethers.js":
+            # Type-only JSDoc imports are erased conceptually and have no browser asset.
+            source = re.sub(r"/\*\*.*?\*/", "", source, flags=re.S)
             patterns = (
                 r"(?m)^\s*(?:import|export)\s+[^;]*?\bfrom\s*['\"]([^'\"]+)['\"]",
                 r"(?m)^\s*import\s*['\"]([^'\"]+)['\"]",
@@ -275,7 +292,7 @@ def build() -> dict:
             destination = staging / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             if name == "upgrade/index.html":
-                destination.write_text(public_upgrade_html(source.read_text()))
+                destination.write_text(public_upgrade_html(source.read_text(), configs['upgrade']))
             else:
                 shutil.copyfile(source, destination)
         (staging / "index.html").write_text(INDEX)
@@ -329,7 +346,7 @@ def build() -> dict:
         "fileCount": len(manifest_files),
         "totalBytes": total,
         "archiveBytes": ARCHIVE.stat().st_size,
-        "configs": {folder: {key: config[key] for key in ("mode", "chainId", "deploymentStatus", "registryAddress", "rpcUrl")}
+        "configs": {folder: {key: config[key] for key in ("mode", "chainId", "deploymentStatus", "registryAddress", "rpcUrl", "secondaryRpcUrl")}
                     for folder, config in configs.items()},
         "validation": checks,
         "files": manifest_files,

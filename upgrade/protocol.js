@@ -1,5 +1,10 @@
-import { canonical, hex, is32, isAddress } from '../chain/protocol.js';
+// @ts-check
+import { saltedHash, verificationVerdict } from '../shared/commitment.js';
+import { canonical, is32, isAddress } from '../chain/protocol.js';
 export const ZERO = '0x' + '0'.repeat(64);
+/** @typedef {import('../shared/types.js').CredentialPackage<import('../shared/types.js').GovernedPayload>} GovernedPackage */
+/** @typedef {import('../shared/types.js').RegistryConfig} RegistryConfig */
+/** @param {GovernedPackage} pkg @param {RegistryConfig} config */
 export function validatePackage(pkg, config) {
   const p = pkg?.payload;
   const fields = [
@@ -44,19 +49,26 @@ export function validatePackage(pkg, config) {
   canonical(p);
   return p;
 }
+/** @param {GovernedPackage} pkg @param {RegistryConfig} config */
 export async function commitment(pkg, config) {
   validatePackage(pkg, config);
-  const prefix = new TextEncoder().encode('ProofPass:v3:'),
-    body = new TextEncoder().encode(canonical(pkg.payload));
-  const bytes = new Uint8Array(prefix.length + 32 + body.length);
-  bytes.set(prefix);
-  bytes.set(
-    Uint8Array.from(pkg.salt.slice(2).match(/../g), (h) => parseInt(h, 16)),
-    prefix.length,
-  );
-  bytes.set(body, prefix.length + 32);
-  return hex(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)));
+  return saltedHash('ProofPass:v3:', pkg.salt, canonical(pkg.payload));
 }
+/** @param {import('../shared/types.js').Record} record @param {number} blockTimestamp */
+export function recordStatus(record, blockTimestamp, compromisedAfter = 0) {
+  if (record.commitment === ZERO) return '未登记';
+  if (record.revocationKind === 2) return '已被更正版替代';
+  if (record.revocationKind === 3) return '已紧急撤销';
+  if (record.revocationKind) return '已撤销';
+  if (compromisedAfter && record.registeredAt >= compromisedAfter) return '签发密钥在登记时已失陷';
+  if (record.validUntil <= blockTimestamp) return '已过期';
+  return '有效';
+}
+/**
+ * @param {GovernedPackage} pkg
+ * @param {{snapshot(institution: string, id: string): Promise<import('../shared/types.js').Snapshot>}} adapter
+ * @param {RegistryConfig} config
+ */
 export async function verifyPackage(pkg, adapter, config) {
   const p = validatePackage(pkg, config),
     digest = await commitment(pkg, config),
@@ -68,21 +80,14 @@ export async function verifyPackage(pkg, adapter, config) {
     r.issuedBy === p.issuer &&
     r.keyEpoch === p.keyEpoch &&
     r.previousId === p.previousId;
-  const status =
-    r.commitment === ZERO
-      ? '未登记'
-      : r.revocationKind === 2
-        ? '已被更正版替代'
-        : r.revocationKind === 3
-          ? '已紧急撤销'
-          : r.revocationKind
-            ? '已撤销'
-            : r.validUntil <= snapshot.query.blockTimestamp
-              ? '已过期'
-              : '有效';
+  const status = recordStatus(r, snapshot.query.blockTimestamp, snapshot.compromisedAfter);
+  const warnings = [];
+  if (!snapshot.institution.enabled) warnings.push('签发机构已停用');
+  if (p.keyEpoch < snapshot.institution.epoch) warnings.push('签发密钥已轮换');
+  const verdict = verificationVerdict({ integrity, active: status === '有效', status, warnings });
   return {
     mode: config.mode,
-    technicalPass: integrity && status === '有效',
+    ...verdict,
     status,
     integrity,
     institution: p.institution,
@@ -91,6 +96,7 @@ export async function verifyPackage(pkg, adapter, config) {
     keyEpoch: p.keyEpoch,
     currentKey: snapshot.institution.key,
     institutionEnabled: snapshot.institution.enabled,
+    currentEpoch: snapshot.institution.epoch,
     previousId: r.previousId,
     replacedBy: r.replacedBy,
     revocationKind: r.revocationKind,
@@ -98,6 +104,5 @@ export async function verifyPackage(pkg, adapter, config) {
     holder: '未验证',
     school: '未审批',
     query: snapshot.query,
-    conclusion: '机构编号在轮换后保持不变；停用仅限制后续操作。持有人身份和学校认可仍需独立审核。',
   };
 }

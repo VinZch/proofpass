@@ -137,7 +137,7 @@ function harness({
           },
           { context },
         );
-      } else if (specifier.startsWith('./app.js?')) {
+      } else if (specifier === './app.js') {
         module = new vm.SyntheticModule(
           [],
           function () {

@@ -5,11 +5,12 @@ export const artifact = JSON.parse(
   fs.readFileSync(new URL('../artifacts/ProofPassGoverned.json', import.meta.url)),
 );
 export async function fixture({ seed = false } = {}) {
-  const rpc = createLocalEvm({
+  const evm = await createLocalEvm({
     chainId: 31337,
     totalAccounts: 8,
     blockGasLimit: 12000000,
-  }).provider;
+  });
+  const rpc = evm.provider;
   const provider = new BrowserProvider(rpc, undefined, { cacheTimeout: -1 });
   const signers = await Promise.all(Array.from({ length: 8 }, (_, i) => provider.getSigner(i)));
   const addresses = await Promise.all(signers.map((s) => s.getAddress()));
@@ -22,6 +23,7 @@ export async function fixture({ seed = false } = {}) {
     address = (await contract.getAddress()).toLowerCase();
   const config = {
     mode: 'local-evm',
+    governanceVersion: 3,
     chainId: 31337,
     deploymentStatus: 'deployed',
     registryAddress: address,
@@ -58,8 +60,7 @@ export async function fixture({ seed = false } = {}) {
   }
   async function govern(action, org, fields = {}) {
     const n = await proposal(action, org, fields);
-    await (await contract.connect(signers[1]).approve(n)).wait();
-    await (await contract.execute(n)).wait();
+    await (await contract.connect(signers[1]).approveAndExecute(n)).wait();
     return n;
   }
   if (seed) {
@@ -92,6 +93,6 @@ export async function fixture({ seed = false } = {}) {
     proposal,
     govern,
     wallet,
-    close: () => rpc.disconnect(),
+    close: () => evm.disconnect(),
   };
 }

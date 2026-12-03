@@ -1,17 +1,32 @@
 import { GovernedAdapter } from './adapter.js';
-import { ZERO, validatePackage, commitment, verifyPackage } from './protocol.js';
-import { random32, hex, is32, isAddress } from '../chain/protocol.js';
+import { ZERO, validatePackage, commitment, verifyPackage, recordStatus } from './protocol.js';
+import { random32, is32, isAddress } from '../chain/protocol.js';
+import { credentialDrafts, recoverDraft } from '../shared/drafts.js';
+import {
+  confirmAction,
+  credentialDrop,
+  downloadJson,
+  fields,
+  renderDrafts,
+  renderVerdict,
+  walletDiscovery,
+} from '../shared/ui.js';
+import { packageFromLink, requireSameWorkspace, sharePackage } from '../shared/share.js';
+import { saltedHash } from '../shared/commitment.js';
+import { orgAddressBook } from '../shared/addressbook.js';
 const $ = (id) => document.getElementById(id),
   json = (v) => JSON.stringify(v, (_, x) => (typeof x === 'bigint' ? String(x) : x), 2);
-const ACTIONS = ['登记新机构', '更换签发钱包', '启用 / 停用', '紧急撤销'];
-const [config, abi] = await Promise.all(
-  ['config.json', 'abi.json'].map((u) =>
-    fetch(u, { signal: AbortSignal.timeout(15000), cache: 'no-store' }).then((r) => {
-      if (!r.ok) throw new Error(u + ' 配置加载失败');
-      return r.json();
-    }),
-  ),
-);
+const ACTIONS = ['登记新机构', '更换签发钱包', '启用 / 停用', '紧急撤销', '标记签发密钥失陷'];
+const [config, abi] = window.proofPassStartup
+  ? [window.proofPassStartup.config, window.proofPassStartup.abi]
+  : await Promise.all(
+      ['config.json', 'abi.json'].map((u) =>
+        fetch(u, { signal: AbortSignal.timeout(15000), cache: 'no-store' }).then((r) => {
+          if (!r.ok) throw new Error(u + ' 配置加载失败');
+          return r.json();
+        }),
+      ),
+    );
 const local = config.mode === 'local-evm';
 $('network-name').textContent = local ? '本机测试链' : 'Sepolia 测试网';
 $('network-chain').textContent = String(config.chainId);
@@ -27,12 +42,32 @@ let account = '',
   busy = false,
   timer,
   generation = 0;
-let providers = [],
-  wallet;
+const selectWallet = local ? null : walletDiscovery();
+const observedWallets = new WeakSet();
+const drafts = credentialDrafts(config, validatePackage);
+const addressBook = orgAddressBook(config);
+let wallet;
+let role = '';
+let expiresAt = 0;
 const transactionStorageKey = `proofpass:v3:transaction:${config.chainId}:${config.registryAddress?.toLowerCase() || 'undeployed'}`;
 let transaction = null;
 function userMessage(error) {
   const message = String(error.shortMessage || error.message || '');
+  const known = {
+    WRONG_CHAIN: '网络不匹配，请将钱包切换到 Sepolia 后重新连接。',
+    DEPLOYMENT_CHECK: '暂时无法确认合约信息，请稍后重试。',
+    STALE_BLOCK: '无法取得足够新的区块，请稍后重查。',
+    REORG: '链上区块正在更新，请稍后重查。',
+    RPC_DISAGREEMENT: '两个 RPC 返回的链上状态不一致，请稍后重查。',
+    RPC_WITNESS: '第二个 RPC 暂不可用，请稍后重查。',
+    UNDEPLOYED: '工作台尚未配置已验证部署。',
+    NotGovernor: '该操作需要治理成员账户。',
+    NotActiveIssuer: '该操作需要机构当前启用的签发钱包。',
+    InvalidExpiry: '有效期须晚于当前时间，且不超过十年。',
+    DuplicateCredential: '凭证编号已登记，请先查询原凭证。',
+    InvalidWithdrawal: '仅提案人可在第二票批准之前撤回。',
+  };
+  if (Object.hasOwn(known, error.code)) return known[error.code];
   if (error.code === 4001 || error.code === 'ACTION_REJECTED') return '已取消钱包请求。';
   if (error.code === 'INVALID_PACKAGE_JSON') return '凭证文件无法读取，请选择完整的 JSON 文件。';
   if (error instanceof SyntaxError) return '服务返回的信息暂时无法读取，请稍后重试。';
@@ -88,14 +123,71 @@ const institution = () => {
   if (!is32(v)) invalidField('institution', '机构编号格式有误，请粘贴以 0x 开头的完整编号。');
   return v;
 };
-const hashText = async (text) =>
-  hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))));
+async function reasonPackage(text, target, kind) {
+  const salt = random32();
+  const reasonHash = await saltedHash('', salt, text);
+  return {
+    version: 1,
+    chainId: config.chainId,
+    registryAddress: config.registryAddress,
+    kind,
+    ...target,
+    reason: text,
+    salt,
+    reasonHash,
+  };
+}
+function saveReason(reason) {
+  downloadJson('ProofPass-reason-' + reason.reasonHash.slice(2, 12) + '.json', reason);
+}
+function fileName(value, draft = false) {
+  return (
+    'ProofPass-v3-' + value.payload.credentialId.slice(2, 10) + (draft ? '-draft.json' : '.json')
+  );
+}
+function refreshDrafts() {
+  renderDrafts(
+    $('drafts'),
+    drafts,
+    (value) => downloadJson(fileName(value, !value.receipt), value),
+    (entry) =>
+      run(async () => {
+        const result = await recoverDraft(entry, drafts, adapter, (value) =>
+          verifyPackage(value, adapter, config),
+        );
+        setPackage(result.pkg);
+        activateTab($('tab-history'));
+        refreshDrafts();
+        notify(result.message);
+      }),
+  );
+}
+function institutionLabel(id) {
+  try {
+    const entry = addressBook.read().find((item) => item.id === id);
+    if (entry) return entry.name;
+  } catch {}
+  if (local && id === config.demo.orgA) return '测试机构 A';
+  if (local && id === config.demo.orgB) return '测试机构 B';
+  return id ? '机构 ' + id.slice(0, 8) + '…' + id.slice(-4) : '未选择机构';
+}
+function renderAddressBook() {
+  const options = [...$('orgs').querySelectorAll('[data-addressbook]')];
+  for (const option of options) option.remove();
+  for (const { id, name } of addressBook.read()) {
+    const option = new Option(name, id);
+    option.setAttribute('data-addressbook', '');
+    $('orgs').append(option);
+  }
+}
 function invalidateReport() {
   clearTimeout(timer);
   report = null;
+  expiresAt = 0;
+  $('result-age').textContent = '';
+  delete $('verdict').dataset.verdict;
   $('report').disabled = true;
   $('verdict').textContent = '当前结论待重新查询。';
-  $('verdict').classList.remove('bad');
 }
 function invalidateHistory(message = '机构或凭证编号已变化，请重新查询。') {
   history = null;
@@ -158,16 +250,39 @@ try {
 } catch {}
 function permissions() {
   if (busy) return;
-  for (const id of ['download', 'verify']) $(id).disabled = !pkg;
+  for (const id of ['download', 'verify', 'share']) {
+    $(id).disabled = !pkg;
+    $(id).title = pkg ? '' : '请先导入或签发凭证';
+  }
+  const governor = Boolean(account && role.includes('治理成员'));
+  const issuer = Boolean(account && role.includes('签发方'));
+  $('governance-fields').hidden = !governor;
+  $('governance-access').hidden = governor;
+  $('issuer-controls').hidden = !!account && !issuer;
+  $('revoke-section').hidden = !issuer;
+  $('revoke').disabled = !issuer || !pkg;
+  $('issue').disabled = !issuer;
+  $('issue').textContent = !issuer
+    ? '连接签发钱包后登记'
+    : $('operation').value === 'correct'
+      ? '提交更正'
+      : '登记凭证';
+  $('issue').title = issuer ? '' : '需要机构当前的签发钱包';
+  $('propose').disabled = !governor;
+  $('approve').textContent = adapter.atomicGovernance ? '批准并执行' : '批准提案';
   const actionable =
     reviewed &&
-    !reviewed.executed &&
-    !reviewed.cancelled &&
-    !reviewed.stale &&
-    reviewed.deadline * 1000 > Date.now();
-  $('approve').disabled = !account || !actionable || reviewed.alreadyApproved;
-  $('execute').disabled = !account || !actionable || reviewed.approvals < reviewed.threshold;
-  $('cancel').disabled = !account || !actionable;
+    (reviewed.pending ??
+      (!reviewed.executed &&
+        !reviewed.cancelled &&
+        !reviewed.stale &&
+        reviewed.deadline * 1000 > Date.now()));
+  $('approve').disabled = !governor || !actionable || reviewed.alreadyApproved;
+  $('execute').disabled = !governor || !actionable || reviewed.approvals < reviewed.threshold;
+  $('cancel').disabled = !governor || !actionable || !reviewed.canWithdraw;
+  $('withdraw-help').textContent = adapter.atomicGovernance
+    ? '第二票批准前，提案人可撤回。'
+    : '历史部署仅提供批准和执行入口。';
   $('report').disabled = !report;
   $('check-transaction').disabled = !transaction;
   for (const id of ['previous', 'next'])
@@ -223,9 +338,9 @@ async function run(work) {
 function changed() {
   ++generation;
   account = '';
+  role = '';
   invalidateProposal('账户或网络已变化，请重新连接并读取提案。');
   invalidateHistory('账户或网络已变化，请重新查询。');
-  invalidateReport();
   $('role').textContent = '账户或网络已变化，请重新连接';
   $('org-state').textContent = '账户或网络已变化，机构状态待重新查询。';
   notify('账户或网络已变化，请重新连接；只读查询仍可使用。');
@@ -244,6 +359,7 @@ if (local) {
     '备用密钥 2',
     '未授权账户',
   ];
+  $('operation-context').open = true;
   $('account').hidden = false;
   $('connect').textContent = '连接本机账户';
   config.demo.accounts.forEach((a, i) => {
@@ -276,11 +392,6 @@ if (local) {
   $('network').textContent =
     config.deploymentStatus === 'deployed' ? 'Sepolia 测试网' : 'Sepolia · 尚未部署';
   $('setup').hidden = config.deploymentStatus === 'deployed';
-  window.addEventListener('eip6963:announceProvider', (e) => {
-    if (e.detail?.info?.rdns === 'io.metamask' && !providers.includes(e.detail.provider))
-      providers.push(e.detail.provider);
-  });
-  window.dispatchEvent(new Event('eip6963:requestProvider'));
 }
 const adapter = new GovernedAdapter(config, abi, {
   wallet,
@@ -299,12 +410,7 @@ async function refresh() {
     assertCurrent(token);
     if (current !== $('institution').value.trim().toLowerCase())
       throw new Error('机构已变化，请重新查询');
-    $('institution-name').textContent =
-      local && current === config.demo.orgA
-        ? '测试机构 A'
-        : local && current === config.demo.orgB
-          ? '测试机构 B'
-          : '机构 ' + current.slice(0, 8) + '…' + current.slice(-4);
+    $('institution-name').textContent = institutionLabel(current);
     $('org-state').textContent = s.institution.epoch
       ? `密钥 v${s.institution.epoch} · ${s.institution.enabled ? '启用' : '停用'} · ${s.institution.key}`
       : '机构尚未登记';
@@ -317,23 +423,28 @@ async function refresh() {
 }
 async function connect() {
   if (!local) {
-    wallet = providers[0] ?? window.ethereum;
-    if (!wallet) throw new Error('未找到钱包，请安装并解锁 MetaMask 后重试。');
-    if (adapter.wallet !== wallet) {
-      wallet.on?.('accountsChanged', changed);
-      wallet.on?.('chainChanged', changed);
-      wallet.on?.('disconnect', changed);
+    wallet = await selectWallet();
+    if (!wallet) throw new Error('未找到钱包。可直接导入凭证核验。');
+    if (!observedWallets.has(wallet)) {
+      observedWallets.add(wallet);
+      const selected = wallet;
+      for (const event of ['accountsChanged', 'chainChanged', 'disconnect'])
+        wallet.on?.(event, () => {
+          if (adapter.wallet === selected) changed();
+        });
     }
     adapter.wallet = wallet;
   }
   account = '';
+  role = '';
   $('role').textContent = '正在连接并核对账户…';
   try {
     const connected = await adapter.connect(),
       token = generation;
-    const role = await adapter.role(connected);
+    const currentRole = await adapter.role(connected);
     assertCurrent(token);
     account = connected;
+    role = currentRole;
     $('role').textContent = account + ' · ' + role;
     notify(local ? '本机账户已连接。' : '钱包已连接');
   } catch (e) {
@@ -352,26 +463,26 @@ function setPackage(value) {
   if ($('institution').value.trim().toLowerCase() !== pkg.payload.institution) {
     $('institution').value = pkg.payload.institution;
     $('institution').removeAttribute('aria-invalid');
-    $('institution-name').textContent =
-      '机构 ' + pkg.payload.institution.slice(0, 8) + '…' + pkg.payload.institution.slice(-4);
+    $('institution-name').textContent = institutionLabel(pkg.payload.institution);
     $('org-state').textContent = '已切换到凭证所属机构，请查询机构状态。';
     invalidateProposal('机构已切换，请重新查看提案详情。');
   }
   $('package-info').classList.remove('empty');
   invalidateReport();
   invalidateHistory('已导入凭证，请查询最新状态。');
-  $('package-info').textContent =
-    `${pkg.payload.title}\n机构：${pkg.payload.institution}\n编号：${pkg.payload.credentialId}\n签发账户：${pkg.payload.issuer}\n密钥版本：${pkg.payload.keyEpoch}\n${pkg.receipt ? '已附交易记录，点击查询最新状态' : '草稿，尚未确认登记'}`;
+  $('package-info').replaceChildren(
+    fields([
+      ['证书', pkg.payload.title],
+      ['机构', pkg.payload.institution],
+      ['凭证编号', pkg.payload.credentialId],
+      ['签发账户', pkg.payload.issuer],
+      ['密钥版本', pkg.payload.keyEpoch],
+      ['登记', pkg.receipt ? '已附交易记录' : '待查询登记状态'],
+    ]),
+  );
+  $('lookup-institution').value = pkg.payload.institution;
   $('history-id').value = pkg.payload.credentialId;
   permissions();
-}
-function download(name, data) {
-  const link = document.createElement('a'),
-    url = URL.createObjectURL(new Blob([json(data)], { type: 'application/json' }));
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 async function verify() {
   if (!pkg) throw new Error('请先导入凭证文件。');
@@ -380,13 +491,31 @@ async function verify() {
   const result = await verifyPackage(pkg, adapter, config);
   if (token !== generation) throw new Error('查询期间账户或网络变化，请重查');
   report = result;
-  $('verdict').textContent =
-    `${report.status} · 内容${report.integrity ? '匹配' : '不匹配'}\n签发密钥 v${report.keyEpoch} · 当前机构${report.institutionEnabled ? '启用' : '停用'}\n查询区块 ${report.query.blockNumber} · 结果保留 60 秒`;
-  $('verdict').classList.toggle('bad', !report.technicalPass);
+  expiresAt = Date.now() + 60000;
+  renderVerdict(
+    $('verdict'),
+    report,
+    [
+      ['记录', report.status],
+      ['内容', report.integrity ? '匹配' : '不匹配'],
+      ['密钥版本', report.keyEpoch],
+      ['查询区块', report.query.blockNumber],
+    ],
+    report.replacedBy && report.replacedBy !== ZERO
+      ? () =>
+          run(async () => {
+            $('record-lookup').open = true;
+            $('lookup-institution').value = report.institution;
+            $('history-id').value = report.replacedBy;
+            await query();
+            $('history-result').scrollIntoView({ block: 'nearest' });
+          })
+      : null,
+  );
   details(report);
   timer = setTimeout(() => {
     invalidateReport();
-    notify('查询结果需要更新，请重新查询。');
+    $('verdict').textContent = '结果已过期，点击“查询凭证状态”重新核验。';
   }, 60000);
   notify('当前凭证状态：' + report.status);
 }
@@ -422,35 +551,137 @@ async function issue() {
     salt: random32(),
   };
   const digest = await commitment(next, config);
+  const reason = correcting
+    ? await reasonPackage(
+        required('correction-reason'),
+        { institution: org, credentialId: old, replacedBy: next.payload.credentialId },
+        'correction',
+      )
+    : null;
   const args = correcting
-    ? [
-        org,
-        old,
-        next.payload.credentialId,
-        digest,
-        until,
-        await hashText(required('correction-reason')),
-      ]
+    ? [org, old, next.payload.credentialId, digest, until, reason.reasonHash]
     : [org, next.payload.credentialId, digest, until];
+  drafts.prepare(next);
+  refreshDrafts();
+  if (
+    !(await confirmAction(
+      correcting ? '保存草稿并更正' : '保存草稿并签发',
+      '确认后先下载含盐的草稿文件，再请求钱包签名。' +
+        (correcting ? '旧版将被新版替代，且会下载更正说明。' : ''),
+    ))
+  ) {
+    notify('草稿已保存，交易尚未发送。');
+    return;
+  }
+  downloadJson(fileName(next, true), next);
+  if (reason) saveReason(reason);
+  let storageFailed = false;
+  try {
+    next.receipt = await adapter.send(correcting ? 'correct' : 'issue', args, actor, (entry) => {
+      try {
+        drafts.progress(next, entry);
+        refreshDrafts();
+      } catch {
+        storageFailed = true;
+      }
+    });
+  } catch (error) {
+    if (storageFailed) error.message += '。请保留已下载的草稿。';
+    throw error;
+  }
   setPackage(next);
-  invalidateReport();
-  const receipt = await adapter.send(correcting ? 'correct' : 'issue', args, actor);
-  next.receipt = receipt;
-  setPackage(next);
-  await verify();
-  notify(correcting ? '更正成功，请下载新版凭证。' : '签发成功，请下载凭证文件。');
+  downloadJson(fileName(next), next);
+  activateTab($('tab-history'));
+  const success = correcting ? '更正成功' : '签发成功';
+  try {
+    await verify();
+    notify(success + '，凭证文件可下载。');
+  } catch (error) {
+    $('verdict').textContent = '自动核验未完成，请稍后手动查询。';
+    details({ receipt: next.receipt, verificationError: error.message });
+    notify(success + '。自动核验暂不可用，请稍后手动查询。');
+  }
+}
+function proposalState(p) {
+  if (p.executed) return '已执行';
+  if (p.cancelled) return '已撤回';
+  if (p.stale) return '机构状态已变化，提案失效';
+  if (p.deadline * 1000 <= Date.now()) return '已超时';
+  return p.approvals >= p.threshold ? '可执行' : '待处理';
+}
+function proposalTarget(p) {
+  if (p.action <= 1) return ['新签发钱包', p.key];
+  if (p.action === 2) return ['机构状态', p.enabled ? '启用' : '停用'];
+  if (p.action === 3) return ['凭证编号', p.credentialId];
+  const packed = BigInt(p.credentialId);
+  return [
+    '失陷版本与起始时间',
+    `v${packed >> 64n} · ${new Date(Number(packed & ((1n << 64n) - 1n)) * 1000).toLocaleString()}`,
+  ];
+}
+async function listProposals() {
+  const target = $('proposal-list');
+  target.textContent = '正在读取最近提案…';
+  try {
+    const entries = await adapter.recentProposals(account || null);
+    target.textContent = entries.length ? '' : '暂无提案。';
+    const groups = new Map();
+    for (const p of entries) {
+      const state = proposalState(p);
+      const group =
+        state === '待处理'
+          ? account && !p.alreadyApproved && role.includes('治理成员')
+            ? '待我批准'
+            : '待批准'
+          : state === '可执行'
+            ? state
+            : '已结束';
+      if (!groups.has(group)) groups.set(group, []);
+      groups.get(group).push(p);
+    }
+    for (const [name, proposals] of groups) {
+      const heading = document.createElement('h4');
+      heading.textContent = name;
+      target.append(heading);
+      for (const p of proposals) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = `#${p.id} · ${ACTIONS[p.action]} · ${proposalState(p)}`;
+        button.onclick = () =>
+          run(async () => {
+            $('proposal-id').value = String(p.id);
+            await readProposal();
+          });
+        target.append(button);
+      }
+    }
+  } catch (error) {
+    target.textContent = '提案列表暂不可用，可输入编号重新查询。';
+    throw error;
+  }
 }
 async function readProposal() {
   invalidateProposal('正在读取提案…');
   const token = generation;
   try {
     const id = Number(required('proposal-id'));
-    const p = await adapter.proposal(id, needAccount());
+    const p = await adapter.proposal(id, account || null);
     assertCurrent(token);
     if (id !== Number($('proposal-id').value)) throw new Error('提案编号已变化，请重新读取');
     reviewed = p;
-    $('proposal-summary').textContent =
-      `提案 #${p.id} · ${ACTIONS[p.action]}\n机构：${p.institution}\n${p.action <= 1 ? '新签发钱包：' + p.key : p.action === 2 ? '机构状态：' + (p.enabled ? '启用' : '停用') : '凭证编号：' + p.credentialId}\n批准：${p.approvals} / ${p.threshold}；当前账户${p.alreadyApproved ? '已批准' : '尚未批准'}\n截止：${new Date(p.deadline * 1000).toLocaleString()}\n状态：${p.executed ? '已执行' : p.cancelled ? '已否决' : p.stale ? '机构已变化，提案失效' : p.deadline * 1000 <= Date.now() ? '已超时' : '待处理'}`;
+    const title = document.createElement('strong');
+    title.textContent = `提案 #${p.id} · ${ACTIONS[p.action]}`;
+    $('proposal-summary').replaceChildren(
+      title,
+      fields([
+        ['机构', p.institution],
+        proposalTarget(p),
+        ['批准', `${p.approvals} / ${p.threshold}`],
+        ['当前账户', p.alreadyApproved === null ? '—' : p.alreadyApproved ? '已批准' : '尚未批准'],
+        ['截止', new Date(p.deadline * 1000).toLocaleString()],
+        ['状态', proposalState(p)],
+      ]),
+    );
     details(p);
     notify('已加载提案详情，请确认后操作。');
   } catch (e) {
@@ -461,26 +692,78 @@ async function readProposal() {
 async function proposalAction(name) {
   if (!reviewed || reviewed.id !== Number($('proposal-id').value))
     throw new Error('请先查看该提案详情。');
-  invalidateReport();
-  await adapter.send(name, [reviewed.id], needAccount());
-  await readProposal();
-  if ($('institution').value.trim().toLowerCase() === reviewed.institution.toLowerCase())
-    await refresh();
-  notify('提案已' + { approve: '批准', execute: '执行', cancel: '否决' }[name]);
+  const actor = needAccount();
+  const p = reviewed;
+  const action = name === 'approve' && adapter.atomicGovernance ? 'approveAndExecute' : name;
+  if (['execute', 'approveAndExecute', 'cancel'].includes(action)) {
+    const label = { execute: '执行提案', approveAndExecute: '批准并执行', cancel: '撤回提案' }[
+      action
+    ];
+    const [field, value] = proposalTarget(p);
+    if (
+      !(await confirmAction(
+        label,
+        `#${p.id} · ${ACTIONS[p.action]}。机构 ${p.institution} · ${field}：${value}。`,
+      ))
+    )
+      return;
+  }
+  await adapter.send(action, [p.id], actor);
+  const done =
+    '提案已' +
+    { approve: '批准', execute: '执行', cancel: '撤回', approveAndExecute: '批准并执行' }[action];
+  if (action === 'execute' || action === 'approveAndExecute') invalidateReport();
+  try {
+    await readProposal();
+    if ($('institution').value.trim().toLowerCase() === p.institution.toLowerCase())
+      await refresh();
+    notify(done);
+  } catch (error) {
+    details({ error: error.message });
+    notify(done + '，请稍后刷新提案详情。');
+  }
 }
 async function propose() {
+  const actor = needAccount();
+  const org = institution();
   const action = Number($('action').value),
     key = action <= 1 ? required('new-key').toLowerCase() : '0x' + '0'.repeat(40),
-    enabled = action === 2 && $('enabled').value === 'true',
-    id = action === 3 ? required('emergency-id').toLowerCase() : ZERO;
-  if (action <= 1 && !isAddress(key))
-    throw new Error('钱包地址格式有误，请填写以 0x 开头的完整地址。');
-  const hash = await hashText(required('reason'));
-  const deadline = Math.floor(Date.now() / 1000) + 86400;
+    enabled = action === 2 && $('enabled').value === 'true';
+  let id = action === 3 ? required('emergency-id').toLowerCase() : ZERO;
+  if (action <= 1 && !isAddress(key)) invalidField('new-key', '钱包地址格式有误。');
+  if (action === 3 && !is32(id)) invalidField('emergency-id', '凭证编号格式有误。');
+  const block = await adapter.latestBlock();
+  const blockTime = Number(block.timestamp);
+  if (action === 4) {
+    const epoch = Number(required('epoch-number'));
+    const since = Math.floor(Date.parse(required('epoch-since')) / 1000);
+    if (!Number.isSafeInteger(epoch) || epoch < 1)
+      invalidField('epoch-number', '请填写有效的密钥版本。');
+    if (!Number.isSafeInteger(since) || since < 1 || since > blockTime)
+      invalidField('epoch-since', '失陷起始时间须早于当前区块时间。');
+    id = '0x' + ((BigInt(epoch) << 64n) | BigInt(since)).toString(16).padStart(64, '0');
+  }
+  const reason = await reasonPackage(
+    required('reason'),
+    { institution: org, credentialId: id },
+    ACTIONS[action],
+  );
+  const days = Number($('proposal-duration').value);
+  if (!Number.isInteger(days) || days < 1 || days > 7)
+    throw new Error('提案有效期须为 1 至 7 天。');
+  const deadline = blockTime + 86400 * days;
+  if (
+    !(await confirmAction(
+      '发起提案',
+      `${ACTIONS[action]} · ${org}。截止 ${new Date(deadline * 1000).toLocaleString()}。确认后下载含盐的变更说明。`,
+    ))
+  )
+    return;
+  saveReason(reason);
   const r = await adapter.send(
     'propose',
-    [action, institution(), key, enabled, id, hash, deadline],
-    needAccount(),
+    [action, org, key, enabled, id, reason.reasonHash, deadline],
+    actor,
   );
   const receipt = await adapter.getReceipt(r.transactionHash);
   const event = receipt.logs
@@ -497,35 +780,42 @@ async function propose() {
   await readProposal();
   notify('提案已创建，已有 1 票批准。请由另一位治理成员批准。');
 }
+function lookupInstitution() {
+  const value = $('lookup-institution').value.trim().toLowerCase();
+  if (!value) return institution();
+  if (!is32(value)) invalidField('lookup-institution', '请输入完整机构编号。');
+  return value;
+}
 async function query() {
   invalidateHistory('正在查询凭证状态…');
   const token = generation;
   try {
     const id = required('history-id').toLowerCase(),
-      org = institution(),
+      org = lookupInstitution(),
       snapshot = await adapter.snapshot(org, id);
     assertCurrent(token);
-    if (
-      org !== $('institution').value.trim().toLowerCase() ||
-      id !== $('history-id').value.trim().toLowerCase()
-    )
+    if (org !== lookupInstitution() || id !== $('history-id').value.trim().toLowerCase())
       throw new Error('查询对象已变化，请重新查询');
     history = snapshot;
     const r = history.record;
-    const status =
-      r.commitment === ZERO
-        ? '未登记'
-        : r.revocationKind === 2
-          ? '已被更正版替代'
-          : r.revocationKind === 3
-            ? '已紧急撤销'
-            : r.revocationKind
-              ? '已撤销'
-              : r.validUntil <= history.query.blockTimestamp
-                ? '已过期'
-                : '有效';
-    $('history-result').textContent =
-      `机构：${org}\n凭证编号：${id}\n状态：${status}\n签发账户：${r.issuedBy}\n密钥版本：${r.keyEpoch}\n上一版：${r.previousId === ZERO ? '无' : r.previousId}\n下一版：${r.replacedBy === ZERO ? '无' : r.replacedBy}\n登记时间：${r.registeredAt ? new Date(r.registeredAt * 1000).toLocaleString() : '—'}\n撤销时间：${r.revokedAt ? new Date(r.revokedAt * 1000).toLocaleString() : '—'}\n查询区块：${history.query.blockNumber}\n查询时间：${new Date(history.query.at).toLocaleString()}`;
+    const status = recordStatus(r, history.query.blockTimestamp, snapshot.compromisedAfter);
+    const date = (seconds) => (seconds ? new Date(seconds * 1000).toLocaleString() : '—');
+    $('history-result').replaceChildren(
+      fields([
+        ['机构', org],
+        ['凭证编号', id],
+        ['状态', status],
+        ['签发账户', r.issuedBy],
+        ['密钥版本', r.keyEpoch],
+        ['上一版', r.previousId === ZERO ? '—' : r.previousId],
+        ['下一版', r.replacedBy === ZERO ? '—' : r.replacedBy],
+        ['登记时间', date(r.registeredAt)],
+        ['撤销时间', date(r.revokedAt)],
+        ['查询区块', history.query.blockNumber],
+        ['查询时间', new Date(history.query.at).toLocaleString()],
+        ['内容完整性', '导入凭证文件后可核验'],
+      ]),
+    );
     details(history);
     notify('记录已查询：' + status);
   } catch (e) {
@@ -541,10 +831,8 @@ $('refresh').onclick = () =>
   });
 $('issue').onclick = () => run(issue);
 $('verify').onclick = () => run(verify);
-$('import').onchange = () =>
+const handleFile = (file) =>
   run(async () => {
-    const file = $('import').files[0];
-    if (!file) return;
     pkg = null;
     invalidateReport();
     invalidateHistory('正在导入新的凭证，请稍后查询。');
@@ -566,30 +854,59 @@ $('import').onchange = () =>
       throw e;
     }
   });
-$('download').onclick = () =>
-  pkg && download('ProofPass-v3-' + pkg.payload.credentialId.slice(2, 10) + '.json', pkg);
-$('report').onclick = () => report && download('ProofPass-v3-report.json', report);
+$('import').onchange = () => {
+  const file = $('import').files[0];
+  if (file) return handleFile(file);
+};
+credentialDrop($('drop-package'), handleFile);
+$('open-link').onclick = () =>
+  run(async () => {
+    const value = requireSameWorkspace($('package-link').value.trim());
+    validatePackage(value, config);
+    setPackage(value);
+    await verify();
+  });
+$('download').onclick = () => pkg && downloadJson(fileName(pkg, !pkg.receipt), pkg);
+$('share').onclick = () => pkg && sharePackage(pkg);
+$('report').onclick = () => report && downloadJson('ProofPass-v3-report.json', report);
+$('copy-details').onclick = () =>
+  run(async () => {
+    await navigator.clipboard.writeText($('details').textContent);
+    notify('技术详情已复制。');
+  });
 $('revoke').onclick = () =>
   run(async () => {
     if (!pkg) throw new Error('请先导入或签发凭证。');
     const actor = needAccount(),
-      s = await adapter.snapshot(pkg.payload.institution);
+      { institution: org, credentialId, title } = pkg.payload,
+      s = await adapter.snapshot(org);
     if (!s.institution.enabled || s.institution.key !== actor)
-      throw new Error('请使用该机构当前的签发钱包；机构停用时，请在机构管理中发起紧急撤销。');
-    invalidateReport();
-    await adapter.send(
+      throw new Error('请使用该机构当前的签发钱包。');
+    const reason = await reasonPackage(
+      required('revoke-reason'),
+      { institution: org, credentialId },
       'revoke',
-      [
-        pkg.payload.institution,
-        pkg.payload.credentialId,
-        await hashText(required('revoke-reason')),
-      ],
-      actor,
     );
-    await verify();
+    if (
+      !(await confirmAction(
+        '撤销当前凭证',
+        `${title} · ${credentialId}。撤销后不可恢复。确认后先下载撤销说明。`,
+      ))
+    )
+      return;
+    saveReason(reason);
+    await adapter.send('revoke', [org, credentialId, reason.reasonHash], actor);
+    invalidateReport();
+    try {
+      await verify();
+    } catch (error) {
+      details({ error: error.message });
+    }
+    notify('撤销交易已确认。');
   });
 $('propose').onclick = () => run(propose);
 $('read-proposal').onclick = () => run(readProposal);
+$('load-proposals').onclick = () => run(listProposals);
 for (const name of ['approve', 'execute', 'cancel'])
   $(name).onclick = () => run(() => proposalAction(name));
 $('proposal-id').oninput = () => {
@@ -603,7 +920,7 @@ $('institution').oninput = () => {
   permissions();
   $('org-state').textContent = '机构编号已变化，请重新查询。';
 };
-$('history-id').oninput = () => {
+$('lookup-institution').oninput = $('history-id').oninput = () => {
   invalidateHistory('凭证编号已变化，请重新查询。');
   permissions();
 };
@@ -630,23 +947,26 @@ for (const name of ['previous', 'next'])
 $('operation').onchange = () => {
   const correcting = $('operation').value === 'correct';
   $('correction-fields').hidden = !correcting;
-  $('issue').textContent = correcting ? '提交更正' : '登记凭证';
+  permissions();
 };
 $('action').onchange = () => {
   const a = Number($('action').value);
   $('key-fields').hidden = a > 1;
   $('enabled-fields').hidden = a !== 2;
   $('emergency-fields').hidden = a !== 3;
+  $('epoch-fields').hidden = a !== 4;
 };
 const tabs = [...document.querySelectorAll('[data-tab]')];
 function activateTab(button) {
+  if (!local && ['credentials', 'governance'].includes(button.dataset.tab))
+    $('operation-context').open = true;
   document
     .querySelector('.workspace-shell')
     .classList.toggle('evidence-view', button.dataset.tab === 'evidence');
   $('page-title').textContent = {
     credentials: '签发与更正',
     governance: '机构管理',
-    history: '状态查询',
+    history: '核验凭证',
     evidence: '网络信息',
   }[button.dataset.tab];
   for (const b of tabs) {
@@ -689,8 +1009,19 @@ for (const button of tabs) {
   };
 }
 function activateHashTab() {
+  if (location.hash.startsWith('#pkg=')) {
+    activateTab($('tab-history'));
+    run(async () => {
+      const value = packageFromLink();
+      validatePackage(value, config);
+      setPackage(value);
+      window.history.replaceState(null, '', '#history');
+      await verify();
+    });
+    return;
+  }
   const target = tabs.find((b) => '#' + b.dataset.tab === location.hash);
-  if (target) activateTab(target);
+  activateTab(target || $('tab-history'));
 }
 window.addEventListener('hashchange', activateHashTab);
 activateHashTab();
@@ -727,7 +1058,56 @@ function orientNavigation() {
 navigationQuery.addEventListener('change', orientNavigation);
 orientNavigation();
 updatePreview();
-$('issue').textContent = '登记凭证';
+$('expiry-zone').textContent = `（${Intl.DateTimeFormat().resolvedOptions().timeZone}）`;
+$('compromise-option').hidden = !adapter.atomicGovernance;
+$('save-org').onclick = () =>
+  run(async () => {
+    const id = institution();
+    addressBook.merge([{ id, name: required('org-alias') }]);
+    renderAddressBook();
+    $('institution-name').textContent = institutionLabel(id);
+    notify('机构已加入通讯录。');
+  });
+$('export-orgs').onclick = () =>
+  run(async () => downloadJson('ProofPass-institutions.json', addressBook.read()));
+$('import-orgs').onchange = () =>
+  run(async () => {
+    const file = $('import-orgs').files[0];
+    try {
+      if (!file || file.size > 100000) throw new Error('请选择 100 KB 内的通讯录文件。');
+      addressBook.merge(JSON.parse(await file.text()));
+      renderAddressBook();
+      notify('机构通讯录已更新。');
+    } finally {
+      $('import-orgs').value = '';
+    }
+  });
+try {
+  renderAddressBook();
+} catch {}
+refreshDrafts();
+window.addEventListener('storage', refreshDrafts);
+window.addEventListener('offline', invalidateReport);
+async function refreshNetwork() {
+  if (config.deploymentStatus !== 'deployed') return;
+  try {
+    await adapter.getDeploymentInfo({ cache: true });
+    const block = await adapter.latestBlock();
+    $('network').textContent =
+      `${local ? '本机测试链' : 'Sepolia 测试网'} · ${config.chainId} · 区块 ${Number(block.number)}`;
+    $('network').dataset.verdict = 'pass';
+  } catch {
+    $('network').textContent = '网络状态待确认';
+    $('network').dataset.verdict = 'warning';
+  }
+}
+void refreshNetwork();
+setInterval(refreshNetwork, 60000);
+setInterval(() => {
+  if (!expiresAt) return;
+  const left = Math.ceil((expiresAt - Date.now()) / 1000);
+  if (left > 0) $('result-age').textContent = `结果将在 ${left} 秒后过期`;
+}, 1000);
 permissions();
 if (local) await run(connect);
 else

@@ -35,6 +35,7 @@ const targets = [
     frozenInput: 'deployment/sepolia-registry/compiler-input.json',
     frozenArtifact: 'deployment/sepolia-registry/ProofPassRegistry.deployed.json',
     config: 'chain/config.json',
+    versionKey: 'registryVersion',
   },
   {
     name: 'ProofPassGoverned',
@@ -44,10 +45,17 @@ const targets = [
     frozenInput: 'deployment/upgrade-sepolia/compiler-input.json',
     frozenArtifact: 'deployment/upgrade-sepolia/artifact.json',
     config: 'upgrade/config.json',
+    versionKey: 'governanceVersion',
   },
 ];
 
 for (const target of targets) {
+  const source = target.name + '.sol';
+  const input = JSON.parse(fs.readFileSync(target.input, 'utf8'));
+  check(
+    `${source} 当前源码与编译输入一致`,
+    input.sources[source].content === fs.readFileSync('contracts/' + source, 'utf8'),
+  );
   const { contract } = compile(target.input);
   const compiledBytecode = '0x' + contract.evm.bytecode.object;
   const compiledRuntime = '0x' + contract.evm.deployedBytecode.object;
@@ -74,10 +82,12 @@ for (const target of targets) {
   );
 
   const config = JSON.parse(fs.readFileSync(target.config, 'utf8'));
+  const expectedRuntime =
+    config[target.versionKey] === 3 ? compiledRuntime : frozen.runtimeBytecode;
   check(
     `${target.config} runtimeCodeHash 指向已部署字节码`,
-    config.runtimeCodeHash === keccak256(frozen.runtimeBytecode),
-    `配置 ${config.runtimeCodeHash}，冻结 ${keccak256(frozen.runtimeBytecode)}`,
+    config.runtimeCodeHash === keccak256(expectedRuntime),
+    `配置 ${config.runtimeCodeHash}，预期 ${keccak256(expectedRuntime)}`,
   );
 }
 

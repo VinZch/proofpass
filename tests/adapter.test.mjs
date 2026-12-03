@@ -339,3 +339,28 @@ test('交易重查拒绝空值区块编号且不伪造最终确认', async () =>
     assert.equal((await a.checkTransaction(hash, account)).finality, '未确认最终性');
   }
 });
+
+test('只读合约在两个 RPC 间比较同一规范区块的响应', async () => {
+  const abiInterface = new TestnetContractAdapter({ registryAddress }, abi).abi;
+  const first = abiInterface.encodeFunctionResult('issuers', [true]);
+  const second = abiInterface.encodeFunctionResult('issuers', [false]);
+  const reference = { blockHash, requireCanonical: true };
+  const witness = {
+    async request({ method, params }) {
+      assert.equal(method, 'eth_call');
+      assert.deepEqual(params[1], reference);
+      return second;
+    },
+  };
+  const reader = new TestnetContractAdapter({ registryAddress }, abi, {
+    readProvider: { request: async () => first },
+    secondaryProvider: witness,
+  });
+  await assert.rejects(reader.call('issuers', [account], reference), { code: 'RPC_DISAGREEMENT' });
+  witness.request = async () => first;
+  assert.equal((await reader.call('issuers', [account], reference))[0], true);
+  witness.request = async () => {
+    throw new Error('unavailable');
+  };
+  await assert.rejects(reader.call('issuers', [account], reference), { code: 'RPC_WITNESS' });
+});

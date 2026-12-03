@@ -2,6 +2,7 @@
   "mode": "testnet",
   "chainId": 11155111,
   "chainName": "Sepolia",
+  "secondaryRpcUrl": "https://gateway.tenderly.co/public/sepolia",
   "rpcUrl": "https://ethereum-sepolia.publicnode.com",
   "registryAddress": "0xdaf9d8f06bc5895a79a4cdae66ec3ea262435149",
   "deploymentTxHash": "0x31295221993f326284ec0d5f16c7cc5978fddbc831a6a648897e2d6169677473",

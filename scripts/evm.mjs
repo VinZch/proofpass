@@ -1,23 +1,31 @@
-// 本地 EVM 的唯一入口。
-//
-// 目前使用 Ganache：纯 JS、无需系统二进制，本机与 CI 都能直接 `npm ci` 后运行。
-// 已知限制：Ganache 已停止维护，其开发依赖带有 npm audit 告警；它只在测试进程内使用，
-// 不进入 chain/ 静态站点，也不是生产依赖。
-//
-// 替换成 Anvil / Hardhat 时只需要改这个文件。调用方只依赖返回对象的三个成员：
-//   provider   EIP-1193 兼容对象（可直接传给 ethers 的 BrowserProvider）
-//   request    JSON-RPC 请求函数
-//   disconnect 关闭本地链
-import ganache from 'ganache';
+// Isolated, in-process Hardhat/EDR chain. The Solidity artifacts are compiled
+// by the repository's pinned solc; this module does not download a compiler.
+import { createHardhatRuntimeEnvironment } from 'hardhat/hre';
+import { Wallet } from 'ethers';
 
-export function createLocalEvm({ chainId = 31337, totalAccounts, blockGasLimit } = {}) {
-  const options = { logging: { quiet: true }, chain: { chainId, hardfork: 'shanghai' } };
-  if (totalAccounts) options.wallet = { totalAccounts };
-  if (blockGasLimit) options.miner = { blockGasLimit };
-  const provider = ganache.provider(options);
+export async function createLocalEvm({
+  chainId = 31337,
+  totalAccounts = 10,
+  blockGasLimit = 12000000,
+} = {}) {
+  const hre = await createHardhatRuntimeEnvironment({
+    networks: {
+      proofpass: {
+        type: 'edr-simulated',
+        chainType: 'l1',
+        chainId,
+        hardfork: 'shanghai',
+        accounts: { count: totalAccounts, mnemonic: Wallet.createRandom().mnemonic.phrase },
+        blockGasLimit,
+        allowBlocksWithSameTimestamp: true,
+      },
+    },
+  });
+  const connection = await hre.network.create({ network: 'proofpass' });
+  const { provider } = connection;
   return {
     provider,
     request: (payload) => provider.request(payload),
-    disconnect: () => provider.disconnect(),
+    disconnect: () => connection.close(),
   };
 }

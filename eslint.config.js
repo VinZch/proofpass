@@ -10,6 +10,7 @@ export default [
       'node_modules/**',
       '.npm-cache/**',
       'chain/vendor/**',
+      'shared/vendor/**',
       'artifacts/**',
       'evidence/**',
       'deployment/**',
@@ -22,7 +23,7 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ['chain/**/*.js', 'upgrade/*.js'],
+    files: ['chain/**/*.js', 'upgrade/*.js', 'shared/*.js'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -30,7 +31,7 @@ export default [
     },
   },
   {
-    files: ['scripts/**/*.mjs', 'tests/**/*.mjs', 'eslint.config.js'],
+    files: ['scripts/**/*.mjs', 'tests/**/*.mjs', 'eslint.config.js', 'playwright.config.mjs'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',

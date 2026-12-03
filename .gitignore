@@ -22,3 +22,7 @@ deployment/github-pages/
 
 # 交付快照：由源码重新打包，附件放 GitHub Releases，不重复入库
 ProofPass_*.zip
+
+# 本地课程快照与 Word 交付文件
+*.zip
+*.docx

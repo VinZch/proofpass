@@ -57,6 +57,7 @@ test('完整性、撤销、过期、未登记分别判断；身份未认证不�
     revoked: false,
     query: { blockNumber: 1 },
   };
+  r.issuerEnabled = true;
   const adapter = { getRecord: async () => r };
   let result = await verifyPackage(p, adapter, config);
   assert.equal(result.technicalPass, true);

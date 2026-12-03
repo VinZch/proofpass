@@ -95,6 +95,7 @@ if (fs.existsSync(configPath)) {
 const config = {
   ...JSON.parse(fs.existsSync(configPath) ? fs.readFileSync(configPath, 'utf8') : '{}'),
   rpcUrl,
+  registryVersion: abi.hasFunction('revokeSuspended') && abi.hasFunction('revokedAt') ? 3 : 1,
   registryAddress: address,
   deploymentTxHash: hash.toLowerCase(),
   runtimeCodeHash: codeHash,

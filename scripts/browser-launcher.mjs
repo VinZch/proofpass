@@ -7,11 +7,15 @@ import { chromium } from 'playwright';
 
 const MAC_CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
-export async function launchChromium(options = {}) {
+export function chromiumExecutable() {
   const explicit = process.env.PROOFPASS_CHROME;
   const fallback =
     process.platform === 'darwin' && fs.existsSync(MAC_CHROME) ? MAC_CHROME : undefined;
-  const executablePath = explicit || fallback;
+  return explicit || fallback;
+}
+
+export async function launchChromium(options = {}) {
+  const executablePath = chromiumExecutable();
   return chromium.launch({
     ...(executablePath ? { executablePath } : {}),
     headless: true,

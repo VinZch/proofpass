@@ -85,7 +85,7 @@ components:
 - 所有环境来源与数据有效性必须明确。
 - 不添加虚构数量、成功率、交易历史或机构认证标记。
 - 不恢复被用户否定的绿色大横幅，也不把业务按钮做成营销 CTA。
-- 独立截图检查：`node scripts/upgrade-tech-check.mjs`；业务回归：`node scripts/upgrade-browser-check.mjs`。
+- 桌面、窄屏和业务回归共用 `npm run test:browser`。
 
 ## 当前验证
 

@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-现有项目：静态 HTML/CSS、JavaScript ES modules、ethers、Solidity；本机实验使用 Ganache。不是新建技术栈。
+现有项目：静态 HTML/CSS、JavaScript ES modules、ethers、Solidity；本机实验使用 Hardhat / EDR。
 
 ## Users
 

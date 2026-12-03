@@ -1,4 +1,7 @@
+// @ts-check
+import { saltedHash, verificationVerdict } from '../shared/commitment.js';
 // Protocol v2: restricted JSON schema; lexicographic UTF-16 keys, no floats or Unicode normalization.
+/** @param {unknown} value @returns {string} */
 export function canonical(value) {
   if (value === null || typeof value === 'boolean') return JSON.stringify(value);
   if (typeof value === 'string') {
@@ -10,20 +13,24 @@ export function canonical(value) {
   if (value && Object.getPrototypeOf(value) === Object.prototype)
     return (
       '{' +
-      Object.keys(value)
-        .sort()
-        .map((k) => canonical(k) + ':' + canonical(value[k]))
+      Object.entries(value)
+        .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
+        .map(([key, entry]) => canonical(key) + ':' + canonical(entry))
         .join(',') +
       '}'
     );
   throw new Error('协议仅允许 JSON 对象、字符串、安全整数、布尔值及 null');
 }
+/** @param {Iterable<number>} bytes */
 export const hex = (bytes) =>
   '0x' + [...bytes].map((n) => n.toString(16).padStart(2, '0')).join('');
 export const random32 = () => hex(crypto.getRandomValues(new Uint8Array(32)));
 export const is32 = (s) => typeof s === 'string' && /^0x[0-9a-f]{64}$/.test(s) && !/^0x0+$/.test(s);
 export const isAddress = (s) =>
   typeof s === 'string' && /^0x[0-9a-f]{40}$/.test(s) && !/^0x0+$/.test(s);
+/** @typedef {import('../shared/types.js').CredentialPackage<import('../shared/types.js').BasePayload>} BasePackage */
+/** @typedef {import('../shared/types.js').RegistryConfig} RegistryConfig */
+/** @param {BasePackage} pkg @param {RegistryConfig} config */
 export function validatePackage(pkg, config) {
   const p = pkg?.payload;
   const fields = [
@@ -55,18 +62,16 @@ export function validatePackage(pkg, config) {
   canonical(p);
   return p;
 }
+/** @param {BasePackage} pkg @param {RegistryConfig} config */
 export async function commitment(pkg, config) {
   validatePackage(pkg, config);
-  const enc = new TextEncoder(),
-    prefix = enc.encode('ProofPass:v2:'),
-    salt = Uint8Array.from(pkg.salt.slice(2).match(/../g), (x) => parseInt(x, 16)),
-    body = enc.encode(canonical(pkg.payload));
-  const bytes = new Uint8Array(prefix.length + 32 + body.length);
-  bytes.set(prefix);
-  bytes.set(salt, prefix.length);
-  bytes.set(body, prefix.length + 32);
-  return hex(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)));
+  return saltedHash('ProofPass:v2:', pkg.salt, canonical(pkg.payload));
 }
+/**
+ * @param {BasePackage} pkg
+ * @param {{getRecord(issuer: string, id: string): Promise<{exists: boolean, commitment: string, validUntil: number, revoked: boolean, blockTimestamp: number, issuerEnabled?: boolean, revokedAt?: number, query: import('../shared/types.js').Query}>}} adapter
+ * @param {RegistryConfig} config
+ */
 export async function verifyPackage(pkg, adapter, config) {
   const p = validatePackage(pkg, config),
     digest = await commitment(pkg, config);
@@ -80,9 +85,15 @@ export async function verifyPackage(pkg, adapter, config) {
       : record.validUntil <= record.blockTimestamp
         ? '已过期'
         : 'Active';
-  const technicalPass = integrity && status === 'Active';
+  const warnings =
+    record.issuerEnabled === true
+      ? []
+      : [record.issuerEnabled === false ? '签发方已停用' : '签发方启用状态待确认'];
+  const verdict = verificationVerdict({ integrity, active: status === 'Active', status, warnings });
   return {
-    technicalPass,
+    ...verdict,
+    issuerEnabled: record.issuerEnabled,
+    revokedAt: record.revokedAt ?? null,
     source: record.exists
       ? '可信部署内的原签发地址登记（地址与现实机构的绑定仍需线下确认）'
       : '未找到登记',
@@ -100,6 +111,5 @@ export async function verifyPackage(pkg, adapter, config) {
     credentialId: p.credentialId,
     commitment: digest,
     query: record.query,
-    conclusion: technicalPass ? '前三项技术检查通过；持有人与学校审批尚未完成' : '未通过技术检查',
   };
 }

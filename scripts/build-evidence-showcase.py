@@ -34,5 +34,4 @@ def replace_section(path, section_id, attributes):
 
 if __name__ == '__main__':
     replace_section(ROOT / 'ProofPass_跨校证书核验实验室.html', 'demo-evidence', 'class="page" id="demo-evidence" aria-label="网络信息"')
-    replace_section(ROOT / 'upgrade/index.html', 'evidence', 'id="evidence" class="panel" role="tabpanel" aria-labelledby="tab-evidence" hidden')
-    print('Updated network panels; historical test screenshots and reports are not embedded.')
+    print('Updated offline network panel; historical test screenshots and reports are not embedded.')

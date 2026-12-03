@@ -21,7 +21,11 @@ export function createFetchProvider(rpcUrl, timeoutMs) {
       });
       if (!response.ok) throw new Error('RPC HTTP ' + response.status);
       const data = await response.json();
-      if (data.error) throw new Error(data.error.message);
+      if (data.error)
+        throw Object.assign(new Error(data.error.message), {
+          code: data.error.code,
+          data: data.error.data,
+        });
       return data.result;
     },
   };

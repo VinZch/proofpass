@@ -8,10 +8,10 @@ import { TestnetContractAdapter } from '../chain/adapters.js';
 import { commitment, random32, verifyPackage } from '../chain/protocol.js';
 const artifact = JSON.parse(fs.readFileSync('artifacts/ProofPassRegistry.json'));
 test('真实本地 EVM：权限、命名空间、撤销、停用、错误网络和跨会话查询', async () => {
-  const evm = createLocalEvm({ chainId: 11155111, totalAccounts: 4 });
+  const evm = await createLocalEvm({ chainId: 11155111, totalAccounts: 4 });
   const rpc = evm.provider;
   try {
-    const provider = new BrowserProvider(rpc);
+    const provider = new BrowserProvider(rpc, undefined, { cacheTimeout: -1 });
     const admin = await provider.getSigner(0),
       issuer = await provider.getSigner(1),
       other = await provider.getSigner(2),
@@ -90,7 +90,22 @@ test('真实本地 EVM：权限、命名空间、撤销、停用、错误网络�
       (await verifyPackage(JSON.parse(JSON.stringify(pkg)), secondSession, config)).status,
       '已撤销',
     );
-    await (await contract.setIssuer(await issuer.getAddress(), false)).wait();
+    const active = { ...pkg, payload: { ...pkg.payload, credentialId: random32() } };
+    await (
+      await contract
+        .connect(issuer)
+        .issue(active.payload.credentialId, await commitment(active, config), expiry)
+    ).wait();
+    const issuerAddress = await issuer.getAddress();
+    await assert.rejects(contract.revokeSuspended(issuerAddress, active.payload.credentialId));
+    await (await contract.setIssuer(issuerAddress, false)).wait();
+    assert.equal((await verifyPackage(active, adapter, config)).verdict, 'warning');
+    await assert.rejects(
+      contract.connect(stranger).revokeSuspended(issuerAddress, active.payload.credentialId),
+    );
+    await (await contract.revokeSuspended(issuerAddress, active.payload.credentialId)).wait();
+    assert.ok((await contract.revokedAt(issuerAddress, active.payload.credentialId)) > 0n);
+    assert.equal((await verifyPackage(active, adapter, config)).verdict, 'fail');
     assert.equal((await secondSession.getRecord(pkg.payload.issuer, id)).exists, true);
     await assert.rejects(contract.connect(issuer).issue(random32(), digest, expiry));
     await assert.rejects(contract.connect(issuer).revoke(id));

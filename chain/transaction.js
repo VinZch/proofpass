@@ -75,7 +75,17 @@ export async function readTransactionResult({ rpc, getReceipt, config, hash, exp
   return result;
 }
 
-export async function sendTransaction(adapter, name, args, expectedAccount) {
+export async function sendTransaction(
+  adapter,
+  name,
+  args,
+  expectedAccount,
+  onTransaction = () => {},
+) {
+  const progress = (entry) => {
+    onTransaction(entry);
+    adapter.onProgress(entry);
+  };
   if (adapter.busy) throw new Error('已有写入进行中，请等待回执后再试');
   adapter.busy = true;
   const wallet = adapter.wallet;
@@ -118,7 +128,21 @@ export async function sendTransaction(adapter, name, args, expectedAccount) {
       value: '0x0',
       chainId: '0x' + adapter.config.chainId.toString(16),
     };
-    await adapter.rpc('eth_call', [tx, 'latest'], wallet);
+    try {
+      await adapter.rpc('eth_call', [tx, 'latest'], wallet);
+    } catch (error) {
+      const data =
+        typeof error.data === 'string'
+          ? error.data
+          : (error.data?.originalError?.data ?? error.data?.data);
+      let parsed;
+      try {
+        if (data) parsed = adapter.abi.parseError(data);
+      } catch {}
+      if (parsed && !['Error', 'Panic'].includes(parsed.name))
+        throw Object.assign(new Error(parsed.name, { cause: error }), { code: parsed.name });
+      throw error;
+    }
     assertSession();
     // 模拟可能跨越钱包切换；在请求批准前再次核对网络和账户，并把交易绑定到目标链。
     await adapter.guard(wallet);
@@ -128,14 +152,14 @@ export async function sendTransaction(adapter, name, args, expectedAccount) {
     if (!current || current.toLowerCase() !== account.toLowerCase())
       throw new Error('账户已变化，请重新连接');
     context.phase = 'wallet-approval';
-    adapter.onProgress({ ...context, state: '待钱包批准' });
+    progress({ ...context, state: '待钱包批准' });
     assertSession();
     // 钱包批准没有 RPC 超时：延迟批准不应触发重复写入。
     const hash = await wallet.request({ method: 'eth_sendTransaction', params: [tx] });
     context = { ...context, transactionHash: hash, phase: 'broadcast' };
-    adapter.onProgress({ ...context, state: '已广播' });
+    progress({ ...context, state: '已广播' });
     context.phase = 'receipt';
-    adapter.onProgress({ ...context, state: '待打包' });
+    progress({ ...context, state: '待打包' });
     const start = Date.now();
     let result;
     for (;;) {
@@ -146,11 +170,11 @@ export async function sendTransaction(adapter, name, args, expectedAccount) {
       await sleep(adapter.pollMs);
     }
     result = { ...context, ...result };
-    adapter.onProgress(result);
+    progress(result);
     return result;
   } catch (error) {
     const failure = transactionError(error, context);
-    adapter.onProgress({
+    progress({
       ...failure.transactionContext,
       state: failure.confirmed
         ? '已入块执行失败'

@@ -6,7 +6,7 @@
 //                               deployment/upgrade-sepolia/artifact.json）
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { AbiCoder, keccak256, isAddress } from 'ethers';
+import { AbiCoder, keccak256, isAddress, Interface } from 'ethers';
 import { recordEvidence, uniqueEvidenceName, writeTestOutput } from './evidence.mjs';
 
 const sameHash = (a, b) =>
@@ -160,6 +160,11 @@ export async function verifyDeployment(rawArgs = process.argv.slice(2)) {
   }
 
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const abi = new Interface(artifact.abi);
+  const configPath = 'upgrade/config.json';
+  const existingConfig = fs.existsSync(configPath)
+    ? JSON.parse(fs.readFileSync(configPath, 'utf8'))
+    : {};
   const config = {
     mode: 'testnet',
     chainId: 11155111,
@@ -168,8 +173,10 @@ export async function verifyDeployment(rawArgs = process.argv.slice(2)) {
     deploymentTxHash: hash.toLowerCase(),
     runtimeCodeHash: keccak256(code),
     rpcUrl,
+    secondaryRpcUrl: existingConfig.secondaryRpcUrl,
+    governanceVersion:
+      abi.hasFunction('approveAndExecute') && abi.hasFunction('compromisedAfter') ? 3 : 1,
   };
-  const configPath = 'upgrade/config.json';
   if (fs.existsSync(configPath)) {
     const backup = writeTestOutput(
       `upgrade-config-backup-${stamp}.json`,

@@ -258,6 +258,16 @@ function main(argv) {
     process.exitCode = result.ok ? 0 : 1;
     return;
   }
+  if (command === 'index') {
+    console.log('| 文件 | 字节 | SHA-256 |');
+    console.log('| --- | ---: | --- |');
+    for (const [name, entry] of Object.entries(readManifest().files).sort(([a], [b]) =>
+      a.localeCompare(b),
+    )) {
+      console.log(`| ${name.replaceAll('|', '&#124;')} | ${entry.size} | ${entry.sha256} |`);
+    }
+    return;
+  }
   if (command === 'record') {
     const [source] = positionals;
     if (!source)

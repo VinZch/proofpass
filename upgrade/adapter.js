@@ -1,4 +1,4 @@
-import { TestnetContractAdapter, rpcQuantity } from '../chain/adapters.js';
+import { TestnetContractAdapter } from '../chain/adapters.js';
 import { is32, isAddress } from '../chain/protocol.js';
 import { ZERO } from './protocol.js';
 const orgPlain = (o) => ({
@@ -33,42 +33,27 @@ export class GovernedAdapter extends TestnetContractAdapter {
     if (Number(BigInt(await this.rpc('eth_chainId', [], provider))) !== 31337)
       throw new Error('本机测试链不匹配');
   }
-  async latestBlock() {
-    const block = await this.rpc('eth_getBlockByNumber', ['latest', false]);
-    const timestamp = rpcQuantity(block?.timestamp),
-      number = rpcQuantity(block?.number);
-    if (
-      typeof block?.hash !== 'string' ||
-      !is32(block.hash.toLowerCase()) ||
-      number === null ||
-      timestamp === null ||
-      timestamp <= 0 ||
-      Date.now() / 1000 - timestamp > (this.config.maxBlockAgeSeconds ?? 300) ||
-      timestamp > Date.now() / 1000 + 60
-    )
-      throw Object.assign(new Error('暂时无法获取最新链上状态，请稍后重试。'), {
-        code: 'STALE_BLOCK',
-      });
-    return block;
-  }
-  async confirmBlock(block) {
-    const current = await this.rpc('eth_getBlockByNumber', [block.number, false]);
-    const number = rpcQuantity(block.number);
-    if (number === null || current?.hash !== block.hash || rpcQuantity(current?.number) !== number)
-      throw new Error('链上记录正在更新，请重新查询。');
+  get atomicGovernance() {
+    return this.config.governanceVersion === 3;
   }
   async snapshot(institution, id = ZERO) {
     if (!is32(institution) || !(is32(id) || id === ZERO))
       throw new Error('机构编号或凭证编号格式有误，请复制并填写完整编号。');
-    await this.getDeploymentInfo();
+    await this.getDeploymentInfo({ cache: true });
     const block = await this.latestBlock(),
-      timestamp = Number(block.timestamp);
+      timestamp = Number(block.timestamp),
+      reference = this.blockReference(block);
     const [org, [r]] = await Promise.all([
-      this.call('institutions', [institution], block.number),
-      this.call('getRecord', [institution, id], block.number),
+      this.call('institutions', [institution], reference),
+      this.call('getRecord', [institution, id], reference),
     ]);
+    const compromisedAfter =
+      this.atomicGovernance && r.keyEpoch
+        ? Number((await this.call('compromisedAfter', [institution, r.keyEpoch], reference))[0])
+        : 0;
     await this.confirmBlock(block);
     return {
+      compromisedAfter,
       institution: orgPlain(org),
       record: recordPlain(r),
       query: {
@@ -83,43 +68,84 @@ export class GovernedAdapter extends TestnetContractAdapter {
     };
   }
   async role(account) {
-    const [[gov], [org]] = await Promise.all([
-      this.call('governors', [account]),
-      this.call('keyInstitution', [account]),
+    const block = await this.latestBlock();
+    const reference = this.blockReference(block);
+    const [[governor], [institution]] = await Promise.all([
+      this.call('governors', [account], reference),
+      this.call('keyInstitution', [account], reference),
     ]);
+    const org =
+      institution === ZERO ? null : await this.call('institutions', [institution], reference);
+    await this.confirmBlock(block);
     return (
-      (gov ? '治理成员' : '普通账户') +
-      (org !== ZERO ? ' · 有机构登记记录（签发权限见机构信息）' : '')
+      [
+        governor ? '治理成员' : '',
+        org?.enabled && org.key.toLowerCase() === account ? '签发方' : '',
+      ]
+        .filter(Boolean)
+        .join(' · ') || '普通账户'
     );
   }
-  async proposal(id, account) {
-    if (!Number.isSafeInteger(id) || id < 1) throw new Error('提案编号无效');
-    await this.getDeploymentInfo();
-    const block = await this.latestBlock();
-    const p = await this.call('proposals', [id], block.number);
+  async readProposal(id, account, block, threshold) {
+    const reference = this.blockReference(block);
+    const p = await this.call('proposals', [id], reference);
     if (p.deadline === 0n) throw new Error('提案不存在');
-    const [org, [threshold], [voted]] = await Promise.all([
-      this.call('institutions', [p.institution], block.number),
-      this.call('threshold', [], block.number),
-      this.call('approved', [id, account], block.number),
+    const action = Number(p.action);
+    const [org, voted, proposer] = await Promise.all([
+      this.call('institutions', [p.institution], reference),
+      account ? this.call('approved', [id, account], reference).then(([value]) => value) : null,
+      this.atomicGovernance
+        ? this.call('proposer', [id], reference).then(([value]) => value.toLowerCase())
+        : null,
     ]);
-    await this.confirmBlock(block);
+    const stale = !(this.atomicGovernance && action >= 3) && p.revision !== org.revision;
+    const deadline = Number(p.deadline);
+    const pending = !stale && !p.cancelled && !p.executed && deadline > Number(block.timestamp);
     return {
       id,
-      action: Number(p.action),
+      action,
       institution: p.institution,
       key: p.key.toLowerCase(),
       enabled: p.enabled,
       credentialId: p.credentialId,
       reasonHash: p.reasonHash,
       revision: Number(p.revision),
-      deadline: Number(p.deadline),
+      deadline,
       approvals: Number(p.approvals),
-      threshold: Number(threshold),
+      threshold,
       executed: p.executed,
       cancelled: p.cancelled,
-      stale: p.revision !== org.revision,
+      stale,
+      pending,
       alreadyApproved: voted,
+      proposer,
+      canWithdraw: pending && account !== null && account === proposer && p.approvals === 1n,
     };
+  }
+  async proposal(id, account = null) {
+    if (!Number.isSafeInteger(id) || id < 1) throw new Error('提案编号无效');
+    await this.getDeploymentInfo({ cache: true });
+    const block = await this.latestBlock();
+    const [threshold] = await this.call('threshold', [], this.blockReference(block));
+    const entry = await this.readProposal(id, account, block, Number(threshold));
+    await this.confirmBlock(block);
+    return entry;
+  }
+  async recentProposals(account = null) {
+    await this.getDeploymentInfo({ cache: true });
+    const block = await this.latestBlock();
+    const reference = this.blockReference(block);
+    const [[count], [threshold]] = await Promise.all([
+      this.call('proposalCount', [], reference),
+      this.call('threshold', [], reference),
+    ]);
+    const length = Math.min(8, Number(count));
+    const entries = await Promise.all(
+      Array.from({ length }, (_, i) =>
+        this.readProposal(Number(count) - i, account, block, Number(threshold)),
+      ),
+    );
+    await this.confirmBlock(block);
+    return entries;
   }
 }

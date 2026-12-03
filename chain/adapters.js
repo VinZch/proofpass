@@ -65,7 +65,14 @@ export class TestnetContractAdapter extends LedgerAdapter {
   constructor(
     config,
     abi,
-    { readProvider, wallet, onProgress = () => {}, timeoutMs = 15000, pollMs = 2000 } = {},
+    {
+      readProvider,
+      secondaryProvider,
+      wallet,
+      onProgress = () => {},
+      timeoutMs = 15000,
+      pollMs = 2000,
+    } = {},
   ) {
     super();
     this.config = Object.freeze({ ...config });
@@ -77,6 +84,11 @@ export class TestnetContractAdapter extends LedgerAdapter {
     this.busy = false;
     this.readProvider =
       readProvider || (config.rpcUrl ? createFetchProvider(config.rpcUrl, timeoutMs) : wallet);
+    this.secondaryProvider =
+      secondaryProvider ||
+      (config.secondaryRpcUrl
+        ? createFetchProvider(config.secondaryRpcUrl, Math.min(6000, timeoutMs))
+        : null);
   }
 
   async rpc(method, params = [], provider = this.readProvider) {
@@ -106,39 +118,125 @@ export class TestnetContractAdapter extends LedgerAdapter {
     return guardTestnet(this, provider);
   }
 
-  async getDeploymentInfo() {
-    return verifyDeploymentInfo(this);
+  async getDeploymentInfo({ cache = false } = {}) {
+    const provider = this.readProvider;
+    const verified = this.verifiedDeployment;
+    if (cache && verified?.provider === provider && Date.now() < verified.until) {
+      await this.guard(provider);
+      return verified.info;
+    }
+    const info = await verifyDeploymentInfo(this);
+    this.verifiedDeployment = { provider, info, until: Date.now() + 120000 };
+    return info;
   }
 
   async call(name, args, block = 'latest') {
-    const data = await this.rpc('eth_call', [
+    const request = [
       { to: this.config.registryAddress, data: this.abi.encodeFunctionData(name, args) },
       block,
-    ]);
+    ];
+    const primary = this.rpc('eth_call', request);
+    const pinned = typeof block === 'object' && block !== null;
+    const witness =
+      pinned && this.secondaryProvider
+        ? this.rpc('eth_call', request, this.secondaryProvider).catch((cause) => {
+            throw Object.assign(new Error('第二个 RPC 无法确认同一区块，请稍后重查。', { cause }), {
+              code: 'RPC_WITNESS',
+            });
+          })
+        : null;
+    const [data, second] = await Promise.all([primary, witness]);
+    if (
+      witness &&
+      (typeof data !== 'string' ||
+        typeof second !== 'string' ||
+        data.toLowerCase() !== second.toLowerCase())
+    )
+      throw Object.assign(new Error('两个 RPC 的链上记录不一致，请稍后重查。'), {
+        code: 'RPC_DISAGREEMENT',
+      });
     return this.abi.decodeFunctionResult(name, data);
+  }
+
+  blockReference(block) {
+    return { blockHash: block.hash, requireCanonical: true };
+  }
+
+  async latestBlock() {
+    let block = await this.rpc('eth_getBlockByNumber', ['latest', false]);
+    if (this.secondaryProvider && block) {
+      await this.guard(this.secondaryProvider);
+      const other = await this.rpc(
+        'eth_getBlockByNumber',
+        ['latest', false],
+        this.secondaryProvider,
+      );
+      const common = Math.min(rpcQuantity(block.number) ?? -1, rpcQuantity(other?.number) ?? -1);
+      if (common < 0) throw new Error('无法取得两个 RPC 的共同区块。');
+      const tag = '0x' + common.toString(16);
+      const [firstBlock, secondBlock] = await Promise.all([
+        rpcQuantity(block.number) === common
+          ? block
+          : this.rpc('eth_getBlockByNumber', [tag, false]),
+        rpcQuantity(other?.number) === common
+          ? other
+          : this.rpc('eth_getBlockByNumber', [tag, false], this.secondaryProvider),
+      ]);
+      if (
+        !firstBlock ||
+        rpcQuantity(firstBlock.number) !== common ||
+        rpcQuantity(secondBlock?.number) !== common ||
+        firstBlock.hash !== secondBlock.hash
+      )
+        throw Object.assign(new Error('两个 RPC 的规范区块不一致，请稍后重查。'), {
+          code: 'RPC_DISAGREEMENT',
+        });
+      block = firstBlock;
+    }
+    const timestamp = rpcQuantity(block?.timestamp);
+    const now = Date.now() / 1000;
+    if (
+      !is32(block?.hash) ||
+      rpcQuantity(block?.number) === null ||
+      timestamp === null ||
+      timestamp <= 0 ||
+      now - timestamp > (this.config.maxBlockAgeSeconds ?? 300) ||
+      timestamp > now + 60
+    )
+      throw Object.assign(new Error('区块过旧或时间异常，无法确认最新状态'), {
+        code: 'STALE_BLOCK',
+      });
+    return block;
+  }
+
+  async confirmBlock(block) {
+    const checked = await this.rpc('eth_getBlockByNumber', [block.number, false]);
+    if (checked?.hash !== block.hash || rpcQuantity(checked?.number) !== rpcQuantity(block.number))
+      throw Object.assign(new Error('查询期间区块重组，请重新查询'), { code: 'REORG' });
   }
 
   async getRecord(issuer, id) {
     if (!isAddress(issuer) || !is32(id)) throw new Error('查询参数无效');
-    await this.getDeploymentInfo();
-    const block = await this.rpc('eth_getBlockByNumber', ['latest', false]);
-    if (
-      !block?.hash ||
-      Date.now() / 1000 - Number(BigInt(block.timestamp)) >
-        (this.config.maxBlockAgeSeconds ?? 300) ||
-      Number(BigInt(block.timestamp)) > Date.now() / 1000 + 60
-    ) {
-      throw new Error('区块过旧或时间异常，无法确认最新状态');
-    }
-    const [record] = await this.call('getRecord', [issuer, id], block.number);
-    const checked = await this.rpc('eth_getBlockByNumber', [block.number, false]);
-    if (checked?.hash !== block.hash) throw new Error('查询期间区块重组，请重新查询');
+    await this.getDeploymentInfo({ cache: true });
+    const block = await this.latestBlock();
+    const reference = this.blockReference(block);
+    const [[record], [issuerEnabled]] = await Promise.all([
+      this.call('getRecord', [issuer, id], reference),
+      this.call('issuers', [issuer], reference),
+    ]);
+    const revokedAt =
+      this.config.registryVersion === 3 && record.revoked
+        ? Number((await this.call('revokedAt', [issuer, id], reference))[0])
+        : null;
+    await this.confirmBlock(block);
     return {
+      revokedAt,
       exists: record.commitment !== '0x' + '0'.repeat(64),
       commitment: record.commitment,
       registeredAt: Number(record.registeredAt),
       validUntil: Number(record.validUntil),
       revoked: record.revoked,
+      issuerEnabled,
       blockTimestamp: Number(BigInt(block.timestamp)),
       query: {
         at: new Date().toISOString(),
@@ -208,12 +306,12 @@ export class TestnetContractAdapter extends LedgerAdapter {
     }
   }
 
-  async send(name, args, expectedAccount) {
-    return sendTransaction(this, name, args, expectedAccount);
+  async send(name, args, expectedAccount, onTransaction) {
+    return sendTransaction(this, name, args, expectedAccount, onTransaction);
   }
 
-  issue(issuer, id, digest, validUntil) {
-    return this.send('issue', [id, digest, validUntil], issuer);
+  issue(issuer, id, digest, validUntil, onTransaction) {
+    return this.send('issue', [id, digest, validUntil], issuer, onTransaction);
   }
 
   revoke(issuer, id) {

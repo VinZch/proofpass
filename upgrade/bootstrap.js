@@ -3,11 +3,12 @@
   'use strict';
   const byId = (id) => document.getElementById(id);
   const panel = byId('startup-panel');
+  const base = document.currentScript?.dataset?.app === 'chain';
   const controls = [...document.querySelectorAll('button,input,select,textarea')].filter(
     (control) => !panel.contains(control),
   );
   const initialDisabled = controls.map((control) => control.disabled);
-  const interactionRegions = [byId('page-content'), byId('workspace')];
+  const interactionRegions = [byId('page-content'), byId('workspace')].filter(Boolean);
   const setInitializing = (value) =>
     interactionRegions.forEach((region) => {
       region.inert = value;
@@ -16,7 +17,7 @@
     control.disabled = true;
   });
   byId('startup-retry').addEventListener('click', () => location.reload());
-  byId('startup-evidence').addEventListener('click', () => {
+  byId('startup-evidence')?.addEventListener('click', () => {
     document.querySelectorAll('.panel[role="tabpanel"]').forEach((section) => {
       section.hidden = section.id !== 'evidence';
     });
@@ -39,16 +40,20 @@
     byId('startup-title').textContent = '工作台未能启动';
     byId('startup-message').textContent = message;
     byId('startup-retry').hidden = false;
-    const localEntry =
-      location.protocol === 'file:' ||
-      ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
-    byId('startup-local').hidden = !localEntry;
-    byId('startup-help').hidden = !localEntry;
-    byId('network').textContent = '尚未连接网络';
-    byId('role').textContent = '尚未连接钱包';
-    byId('status').textContent = '工作台暂不可用，请重试；网络信息仍可查看。';
-    byId('status').classList.add('error');
-    byId('working').hidden = true;
+    if (base) {
+      byId('notice').textContent = '工作台暂不可用，请重新加载。';
+    } else {
+      const localEntry =
+        location.protocol === 'file:' ||
+        ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+      byId('startup-local').hidden = !localEntry;
+      byId('startup-help').hidden = !localEntry;
+      byId('network').textContent = '尚未连接网络';
+      byId('role').textContent = '尚未连接钱包';
+      byId('status').textContent = '工作台暂不可用，请重试；网络信息仍可查看。';
+      byId('status').classList.add('error');
+      byId('working').hidden = true;
+    }
   }
 
   if (location.protocol === 'file:') {
@@ -137,24 +142,27 @@
     }
     const { Interface } = await import('../chain/vendor/ethers.js');
     const parsed = new Interface(abi);
-    for (const name of [
-      'institutions',
-      'getRecord',
-      'governors',
-      'keyInstitution',
-      'threshold',
-      'approved',
-      'proposals',
-      'issue',
-      'correct',
-      'revoke',
-      'propose',
-      'approve',
-      'execute',
-      'cancel',
-    ]) {
+    const methods = base
+      ? ['getRecord', 'admin', 'issuers', 'issue', 'revoke', 'setIssuer']
+      : [
+          'institutions',
+          'getRecord',
+          'governors',
+          'keyInstitution',
+          'threshold',
+          'approved',
+          'proposals',
+          'issue',
+          'correct',
+          'revoke',
+          'propose',
+          'approve',
+          'execute',
+          'cancel',
+        ];
+    for (const name of methods) {
       if (!parsed.getFunction(name))
-        throw new Error(`abi.json 缺少可解析的升级合约接口 ${name}，无法启动工作台。`);
+        throw new Error(`abi.json 缺少可解析的合约接口 ${name}，无法启动工作台。`);
     }
   }
 
@@ -168,7 +176,13 @@
       controls.forEach((control, index) => {
         control.disabled = initialDisabled[index];
       });
-      await import('./app.js?v=20261107-product');
+      globalThis.proofPassStartup = { config, abi };
+      try {
+        if (base) await import(new URL('./app.js', location.href).href);
+        else await import('./app.js');
+      } finally {
+        delete globalThis.proofPassStartup;
+      }
       setInitializing(false);
       panel.hidden = true;
     } catch (error) {

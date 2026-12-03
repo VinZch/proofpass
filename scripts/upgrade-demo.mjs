@@ -87,8 +87,9 @@ export async function startDemo(port = 8081, { heartbeatMs = 15000 } = {}) {
       if (name.endsWith('/')) name += 'index.html';
       // 所有 chain/*.js 都是公开前端模块；新增模块不需要再改白名单。
       const staticAllowed =
-        /^\/upgrade\//.test(name) || /^\/chain\/(?:[a-z0-9-]+\.js$|vendor\/)/i.test(name);
-      if (!staticAllowed || name.includes('..') || !/\.(html|css|js|json)$/.test(name)) {
+        /^\/(?:upgrade|shared)\//.test(name) ||
+        /^\/chain\/(?:[a-z0-9-]+\.js$|vendor\/)/i.test(name);
+      if (!staticAllowed || name.includes('..') || !/\.(html|css|js|mjs|json)$/.test(name)) {
         res.writeHead(404);
         return res.end('Not found');
       }
@@ -99,6 +100,7 @@ export async function startDemo(port = 8081, { heartbeatMs = 15000 } = {}) {
           '.html': 'text/html; charset=utf-8',
           '.css': 'text/css',
           '.js': 'text/javascript',
+          '.mjs': 'text/javascript',
           '.json': 'application/json',
         }[path.extname(name)],
       );

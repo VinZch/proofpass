@@ -86,7 +86,10 @@ test('升级治理：阈值、轮换、原子更正、停用后紧急撤销与�
     await f.govern(1, orgA, { key: a[5] });
     assert.deepEqual([...(await c.getRecord(orgA, id1))], [...beforeA]);
     checks.push('轮换不改写原始签发地址和历史记录');
-    ok('旧包在密钥轮换后仍有效', (await verifyPackage(pkg, adapter, f.config)).technicalPass);
+    ok(
+      '旧包在密钥轮换后显示需注意',
+      (await verifyPackage(pkg, adapter, f.config)).verdict === 'warning',
+    );
     await fails('旧密钥不能继续签发', () => c.connect(s[3]).issue(orgA, id2, digest, end));
     await fails('旧密钥不能继续撤销', () => c.connect(s[3]).revoke(orgA, id1, reason));
     await fails('过期机构修订的提案不能继续批准', () => c.connect(s[1]).approve(stale));
@@ -137,7 +140,10 @@ test('升级治理：阈值、轮换、原子更正、停用后紧急撤销与�
       c.connect(s[5]).correct(orgA, id1, id('branch'), digest, end, reason),
     );
     await f.govern(2, orgA, { enabled: false });
-    ok('停用不自动使历史凭证失效', (await verifyPackage(next, adapter, f.config)).technicalPass);
+    ok(
+      '机构停用后历史凭证显示需注意',
+      (await verifyPackage(next, adapter, f.config)).verdict === 'warning',
+    );
     await fails('停用后签发被拦截', () => c.connect(s[5]).issue(orgA, id('disabled'), digest, end));
     await fails('停用后普通撤销被拦截', () => c.connect(s[5]).revoke(orgA, id2, reason));
     const emergency = await f.proposal(3, orgA, { credential: id2 });
@@ -173,10 +179,6 @@ test('升级治理：阈值、轮换、原子更正、停用后紧急撤销与�
     await fails('非提案人单票不能取消提案', () => c.connect(s[2]).cancel(cancel));
     await (await c.connect(s[0]).cancel(cancel)).wait();
     await fails('取消提案不能继续批准', () => c.connect(s[1]).approve(cancel));
-    const cancellable = await f.proposal(2, orgA, { enabled: true });
-    await (await c.connect(s[1]).approve(cancellable)).wait();
-    await (await c.connect(s[2]).cancel(cancellable)).wait();
-    ok('达到阈值后任一治理成员可取消', true);
     const exp = await f.proposal(2, orgA, {
       enabled: true,
       deadline: (await f.provider.getBlock('latest')).timestamp + 2,
@@ -192,6 +194,80 @@ test('升级治理：阈值、轮换、原子更正、停用后紧急撤销与�
       checks: checks.map((name) => ({ name, passed: true })),
       count: checks.length,
     });
+  } finally {
+    await f.close();
+  }
+});
+
+test('治理修复：提案人撤回、第二票原子执行和已执行提案约束', async () => {
+  const f = await fixture({ seed: true });
+  try {
+    const { contract: c, signers: s, orgA } = f;
+    const n = await f.proposal(2, orgA, { enabled: false });
+    assert.equal((await c.proposals(n)).approvals, 1n);
+    await (await c.connect(s[1]).approveAndExecute(n)).wait();
+    assert.equal((await c.proposals(n)).approvals, 2n);
+    assert.equal((await c.proposals(n)).executed, true);
+    assert.equal((await c.institutions(orgA)).enabled, false);
+    await assert.rejects(c.cancel(n));
+    await assert.rejects(c.connect(s[2]).approveAndExecute(n));
+    const queued = await f.proposal(2, orgA, { enabled: true });
+    await (await c.connect(s[1]).approve(queued)).wait();
+    await assert.rejects(c.cancel(queued));
+    await assert.rejects(c.connect(s[2]).cancel(queued));
+    await (await c.execute(queued)).wait();
+    assert.equal((await c.institutions(orgA)).enabled, true);
+  } finally {
+    await f.close();
+  }
+});
+
+test('密钥失陷期限和单证撤销可以与机构停用并行', async () => {
+  const f = await fixture({ seed: true });
+  try {
+    const { contract: c, signers: s, addresses, orgA } = f;
+    const start = (await f.provider.getBlock('latest')).timestamp;
+    const config = f.config;
+    const adapter = new GovernedAdapter(config, artifact.abi, { readProvider: f.rpc });
+    const pkg = {
+      payload: {
+        schemaVersion: 3,
+        chainId: config.chainId,
+        registryAddress: config.registryAddress,
+        institution: orgA,
+        issuer: addresses[3].toLowerCase(),
+        keyEpoch: 1,
+        credentialId: id('compromised-key-demo'),
+        previousId: ZeroHash,
+        title: '虚构签发记录',
+        holderRef: 'TEST ONLY',
+        validUntil: start + 86400,
+      },
+      salt: id('demo salt'),
+    };
+    await (
+      await c
+        .connect(s[3])
+        .issue(
+          orgA,
+          pkg.payload.credentialId,
+          await commitment(pkg, config),
+          pkg.payload.validUntil,
+        )
+    ).wait();
+    const before = await c.institutions(orgA);
+    const emergency = await f.proposal(3, orgA, { credential: pkg.payload.credentialId });
+    const stop = await f.proposal(2, orgA, { enabled: false });
+    const cutoff = '0x' + ((1n << 64n) | BigInt(start)).toString(16).padStart(64, '0');
+    await f.govern(4, orgA, { credential: cutoff });
+    assert.equal((await c.institutions(orgA)).revision, before.revision);
+    assert.equal((await verifyPackage(pkg, adapter, config)).verdict, 'fail');
+    assert.match((await verifyPackage(pkg, adapter, config)).status, /失陷/);
+    await (await c.connect(s[1]).approveAndExecute(stop)).wait();
+    await (await c.connect(s[1]).approveAndExecute(emergency)).wait();
+    assert.equal((await c.institutions(orgA)).revision, before.revision + 1n);
+    assert.equal((await c.getRecord(orgA, pkg.payload.credentialId)).revocationKind, 3n);
+    await assert.rejects(f.proposal(2, orgA, { enabled: false }));
   } finally {
     await f.close();
   }
