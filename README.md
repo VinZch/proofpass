@@ -31,7 +31,7 @@ flowchart LR
 
 ## 版本控制与证据
 
-- 版本库：本目录为完整源码仓库（`main` 分支），远端 `https://github.com/VinZch/proofpass` 的 `main` 是 GitHub Pages 发布分支，源码推送到该仓库的 `source` 分支。`deployment/github-pages/` 是发布副本，不进入源码提交。
+- 源码推送到远端 `source` 分支。站点文件变更由 GitHub Actions 构建静态发布包并部署到 GitHub Pages。发布包使用明确的文件清单。
 - 测试与证据分离：`npm test`、`node scripts/browser-check.mjs` 等只写 `artifacts/test-output/`，不再改写 `evidence/`。
 - 证据登记：`node scripts/evidence.mjs record <文件> --note "说明"` 写入 `evidence/` 并更新 `evidence/manifest.json`（sha256、大小、登记时间、提交号）。
 - 证据校验：`npm run evidence:verify` 重算全部哈希；被改动、缺失或未登记的文件都会报错并以非零码退出。

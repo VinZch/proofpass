@@ -1,5 +1,14 @@
 name: Publish ProofPass Pages
 on:
+  push:
+    branches: [source]
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'scripts/build-public-site.py'
+      - 'deployment/README-public.md'
+      - 'upgrade/**'
+      - 'chain/**'
+      - 'shared/**'
   workflow_dispatch:
 
 permissions:
