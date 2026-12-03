@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "policy": "evidence/ 只允许 scripts/evidence.mjs record 写入；测试产物写入 artifacts/test-output/。verify 会重算 sha256 并报告改动。",
-  "generatedAt": "2026-12-03T11:15:01.134Z",
+  "generatedAt": "2026-12-03T14:17:08.055Z",
   "files": {
     "browser-chain-desktop.png": {
       "sha256": "2c6312a0725b6e1f694210510915c32739cce856fe4030c0e2fe8dc45e50d24a",
@@ -241,6 +241,20 @@
       "note": "backfill",
       "commit": null
     },
+    "sepolia-v3-browser-verification.json": {
+      "sha256": "691dafba57e3404a80aa592b34ff2c96cb39f80d2231b0dc9ad7b38ec7281052",
+      "size": 7493,
+      "recordedAt": "2026-12-03T14:17:08.012Z",
+      "note": "Sepolia v3 真实 RPC 的 5 个独立无钱包 Playwright 核验场景",
+      "commit": "de47586"
+    },
+    "sepolia-v3-business-acceptance.json": {
+      "sha256": "8cfa53fc145575722edebb9e1a1d0d6dedf66d6e9a84848ddf1386c78fd13b50",
+      "size": 42447,
+      "recordedAt": "2026-12-03T14:17:07.957Z",
+      "note": "Sepolia v3 签发权限初始化、9 笔业务交易、测试 Gas 及双 RPC 最终性证据",
+      "commit": "de47586"
+    },
     "sepolia-v3-cross-check.json": {
       "sha256": "483317675ca9a7847bd1894d7a8986a44fcee28fbe1c78cf5dd19a66b8a320ad",
       "size": 3838,
@@ -254,6 +268,13 @@
       "recordedAt": "2026-12-03T11:15:01.125Z",
       "note": "两家 Sepolia RPC 复核 v3 部署交易达到 finalized",
       "commit": "a4c6134"
+    },
+    "sepolia-v3-governed-control-package.json": {
+      "sha256": "4942b0e4ae221a2cbbd9a53a349c87c0a971d210615ce0d266f1224e71826586",
+      "size": 704,
+      "recordedAt": "2026-12-03T14:17:08.049Z",
+      "note": "治理版人工生成的独立对照凭证包，可导入 GitHub Pages 复核",
+      "commit": "de47586"
     },
     "showcase.css": {
       "sha256": "511f5b8306180857090be0eef82d3dae064ee8cb621a876b4951a09cd80abcf6",

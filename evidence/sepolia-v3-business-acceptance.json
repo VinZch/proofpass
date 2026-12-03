@@ -1,0 +1,1029 @@
+{
+  "schemaVersion": 1,
+  "network": "Sepolia",
+  "chainId": 11155111,
+  "commit": "de47586d097abf5e9972cf69d6dffa0a5ac05d2a",
+  "startedAt": "2026-12-03T13:17:37.734Z",
+  "completedAt": "2026-12-03T13:33:44.959Z",
+  "data": "Synthetic test credentials",
+  "contractAddresses": {
+    "base": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd",
+    "gov": "0xa4381a4ab488a358474211fdc74010c644dba371"
+  },
+  "roles": {
+    "baseAdmin": "0xcdf9996213efdfc6014f9ab4c3554cd4e6e398ac",
+    "governors": [
+      "0xcdf9996213efdfc6014f9ab4c3554cd4e6e398ac",
+      "0x3242e9b46a6f43283bff0d91c92de8545f195009",
+      "0xee778d5339dd8f9d1cece5ad458f0805809b63bc"
+    ],
+    "threshold": 2,
+    "dedicatedTestIssuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+    "testInstitution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+    "testIssuerWalletLabel": "Account 4"
+  },
+  "preflight": {
+    "block": {
+      "blockNumber": 12263280,
+      "blockHash": "0xd9844739193c5d7e7fa6555bc39912cc83b2880ed7cdbeb0a483e24bb67c4187",
+      "blockTimestamp": 1796304000,
+      "at": "2026-12-03T13:20:00.000Z",
+      "chainId": 11155111,
+      "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371"
+    },
+    "baseIssuer": false,
+    "orgKey": "0x0000000000000000000000000000000000000000",
+    "keyBinding": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "proposalCount": 0,
+    "balance": "0.0"
+  },
+  "currentPermissions": {
+    "checkedAt": "2026-12-03T14:15:56.403Z",
+    "block": 12263519,
+    "blockHash": "0xc9690f4598ea98913bc8d691133a23696d8599d0f5b0c858128f49931ed72cfd",
+    "baseIssuer": true,
+    "governedInstitutionEnabled": true,
+    "governedSigningKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+    "keyEpoch": 1,
+    "keyInstitution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+    "admissionProposal": {
+      "id": 1,
+      "approvals": 2,
+      "executed": true
+    }
+  },
+  "finality": {
+    "checkedAt": "2026-12-03T13:47:47.631Z",
+    "providers": [
+      {
+        "provider": "ethereum-sepolia.publicnode.com",
+        "finalizedBlock": 12263339,
+        "finalizedBlockHash": "0xb9a695e51d080725fc597cc84f1a30bec1a84139c734af6ac79112ea59bd3047"
+      },
+      {
+        "provider": "gateway.tenderly.co",
+        "finalizedBlock": 12263339,
+        "finalizedBlockHash": "0xb9a695e51d080725fc597cc84f1a30bec1a84139c734af6ac79112ea59bd3047"
+      }
+    ],
+    "finalizedTransactionCount": 10
+  },
+  "transactions": [
+    {
+      "key": "fund",
+      "label": "为专用签发账户补充 0.01 SepoliaETH 测试 Gas",
+      "method": "fund",
+      "args": [],
+      "transactionHash": "0xfa27b3d3b1770ba8d0078bfa0e5e19cc26b075d7ea2193c75295c96f2ad582d9",
+      "from": "0xcdf9996213efdfc6014f9ab4c3554cd4e6e398ac",
+      "to": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+      "valueEther": "0.01",
+      "gasUsed": 204600,
+      "feeEther": "0.0003069002602512",
+      "block": {
+        "blockNumber": 12263287,
+        "blockHash": "0x20be9a90721b1e9f106b49d2424cf10aaf0cf6cc3ba5399f1bd25176c88b916a",
+        "blockTimestamp": 1796304096,
+        "at": "2026-12-03T13:21:36.000Z",
+        "chainId": 11155111,
+        "registryAddress": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd"
+      },
+      "events": [],
+      "checks": {
+        "balance": "0.01"
+      },
+      "receiptStatus": "0x1",
+      "finalized": true,
+      "transport": {
+        "type": "0x2",
+        "outerTo": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "delivery": "direct"
+      }
+    },
+    {
+      "key": "base-authorize",
+      "label": "基础版授权测试签发地址",
+      "method": "setIssuer",
+      "args": [
+        "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        true
+      ],
+      "transactionHash": "0x358e843bc4a5adf948b64d8483f7766290b5a133b188d793adf24e2a9ef2383f",
+      "from": "0xcdf9996213efdfc6014f9ab4c3554cd4e6e398ac",
+      "to": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd",
+      "valueEther": "0.0",
+      "gasUsed": 352284,
+      "feeEther": "0.000528426459026052",
+      "block": {
+        "blockNumber": 12263290,
+        "blockHash": "0x69de856f8d1ac1f6a0f280c809def444a6069bd53b457f8d8d1f9da77342631e",
+        "blockTimestamp": 1796304144,
+        "at": "2026-12-03T13:22:24.000Z",
+        "chainId": 11155111,
+        "registryAddress": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd"
+      },
+      "transport": {
+        "type": "0x4",
+        "outerTo": "0xdb9b1e94b5b69df7e401ddbede43491141047db3",
+        "delivery": "MetaMask DelegationManager single execution",
+        "managerRuntimeCodeHash": "0x49c7f94924ffb53300b7e8ee613814d5ba587fd886177f1e72b3203bf17da673",
+        "exactInnerCallVerified": true
+      },
+      "events": [
+        {
+          "name": "IssuerSet",
+          "args": [
+            "0xE10Ee3ABc968b97D93433e716c4622cb403AC751",
+            true
+          ]
+        }
+      ],
+      "checks": {
+        "issuerEnabled": true,
+        "notRegistered": {
+          "verdict": "fail",
+          "technicalPass": false,
+          "conclusion": "未登记。凭证内容与登记不匹配。",
+          "issuerEnabled": true,
+          "revokedAt": 0,
+          "source": "未找到登记",
+          "integrity": "不匹配",
+          "status": "未登记",
+          "holder": "未验证",
+          "school": "未审批；演示目录匹配：是",
+          "policyVersion": "B-school-demo-1",
+          "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "credentialId": "0x100e16610a6cf9c3831fbb351ffaccea3fb37849de784080ac699a93aec88895",
+          "commitment": "0x561eeb175aef02d4fb22ac14bd5c2c44482cd16dfae48b37be97940fe22c5696",
+          "query": {
+            "blockNumber": 12263290,
+            "blockHash": "0x69de856f8d1ac1f6a0f280c809def444a6069bd53b457f8d8d1f9da77342631e",
+            "blockTimestamp": 1796304144,
+            "at": "2026-12-03T13:22:24.000Z",
+            "chainId": 11155111,
+            "registryAddress": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd"
+          }
+        }
+      },
+      "receiptStatus": "0x1",
+      "finalized": true
+    },
+    {
+      "key": "propose",
+      "label": "治理版发起机构准入提案",
+      "method": "propose",
+      "args": [
+        0,
+        "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        false,
+        "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "0xe4a1c24bb75dc6abf28bade6638a01b90f1e798a280e30c4ee0eda169c332a0d",
+        1796390400
+      ],
+      "transactionHash": "0xa708f6b3993b4ad100c150a063011315eed640a114b8272b264f0442302555ae",
+      "from": "0xcdf9996213efdfc6014f9ab4c3554cd4e6e398ac",
+      "to": "0xa4381a4ab488a358474211fdc74010c644dba371",
+      "valueEther": "0.0",
+      "gasUsed": 988831,
+      "feeEther": "0.00148324724162325",
+      "block": {
+        "blockNumber": 12263309,
+        "blockHash": "0x365cfd417d83ff42bdb3e9542fb197da683198563c984d441a452b1ac20f3842",
+        "blockTimestamp": 1796304420,
+        "at": "2026-12-03T13:27:00.000Z",
+        "chainId": 11155111,
+        "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371"
+      },
+      "transport": {
+        "type": "0x2",
+        "outerTo": "0xdb9b1e94b5b69df7e401ddbede43491141047db3",
+        "delivery": "MetaMask DelegationManager single execution",
+        "managerRuntimeCodeHash": "0x49c7f94924ffb53300b7e8ee613814d5ba587fd886177f1e72b3203bf17da673",
+        "exactInnerCallVerified": true
+      },
+      "events": [
+        {
+          "name": "Proposed",
+          "args": [
+            "1",
+            "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+            "0",
+            "0xcDF9996213eFdfC6014F9ab4c3554CD4E6e398Ac"
+          ]
+        },
+        {
+          "name": "Approved",
+          "args": [
+            "1",
+            "0xcDF9996213eFdfC6014F9ab4c3554CD4E6e398Ac"
+          ]
+        }
+      ],
+      "checks": {
+        "proposalId": 1,
+        "approvalCount": 1,
+        "executed": false
+      },
+      "receiptStatus": "0x1",
+      "finalized": true
+    },
+    {
+      "key": "approve",
+      "label": "第二位治理成员批准并执行",
+      "method": "approveAndExecute",
+      "args": [
+        1
+      ],
+      "transactionHash": "0x94f49e374a12d546222d00ff35ac807a51ba296361d9a053d6a884bf998e1228",
+      "from": "0x3242e9b46a6f43283bff0d91c92de8545f195009",
+      "to": "0xa4381a4ab488a358474211fdc74010c644dba371",
+      "valueEther": "0.0",
+      "gasUsed": 711452,
+      "feeEther": "0.001067178473827032",
+      "block": {
+        "blockNumber": 12263316,
+        "blockHash": "0x1e2af7ea4575350d9b08d2dd5afc057500aca2c843cdb497ca99719f5c5d0a7d",
+        "blockTimestamp": 1796304528,
+        "at": "2026-12-03T13:28:48.000Z",
+        "chainId": 11155111,
+        "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371"
+      },
+      "transport": {
+        "type": "0x4",
+        "outerTo": "0xdb9b1e94b5b69df7e401ddbede43491141047db3",
+        "delivery": "MetaMask DelegationManager single execution",
+        "managerRuntimeCodeHash": "0x49c7f94924ffb53300b7e8ee613814d5ba587fd886177f1e72b3203bf17da673",
+        "exactInnerCallVerified": true
+      },
+      "events": [
+        {
+          "name": "Approved",
+          "args": [
+            "1",
+            "0x3242e9b46a6f43283BfF0d91c92dE8545F195009"
+          ]
+        },
+        {
+          "name": "InstitutionChanged",
+          "args": [
+            "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+            "0xE10Ee3ABc968b97D93433e716c4622cb403AC751",
+            "1",
+            true
+          ]
+        },
+        {
+          "name": "Executed",
+          "args": [
+            "1"
+          ]
+        }
+      ],
+      "checks": {
+        "proposalId": 1,
+        "approvalCount": 2,
+        "executed": true,
+        "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "keyEpoch": 1
+      },
+      "receiptStatus": "0x1",
+      "finalized": true
+    },
+    {
+      "key": "base-issue",
+      "label": "基础版签发虚构凭证",
+      "method": "issue",
+      "args": [
+        "0x100e16610a6cf9c3831fbb351ffaccea3fb37849de784080ac699a93aec88895",
+        "0x561eeb175aef02d4fb22ac14bd5c2c44482cd16dfae48b37be97940fe22c5696",
+        1798896000
+      ],
+      "transactionHash": "0xd82299c566eeb2b27de95a0717a2e81628722516fffd2b7805dc664fbd0405e6",
+      "from": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+      "to": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd",
+      "valueEther": "0.0",
+      "gasUsed": 464317,
+      "feeEther": "0.000696475779054517",
+      "block": {
+        "blockNumber": 12263325,
+        "blockHash": "0x01e2c7c26c61623fa3cf1541a865c0e4357b16e575225973256d04eb77810eb2",
+        "blockTimestamp": 1796304660,
+        "at": "2026-12-03T13:31:00.000Z",
+        "chainId": 11155111,
+        "registryAddress": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd"
+      },
+      "transport": {
+        "type": "0x4",
+        "outerTo": "0xdb9b1e94b5b69df7e401ddbede43491141047db3",
+        "delivery": "MetaMask DelegationManager single execution",
+        "managerRuntimeCodeHash": "0x49c7f94924ffb53300b7e8ee613814d5ba587fd886177f1e72b3203bf17da673",
+        "exactInnerCallVerified": true
+      },
+      "events": [
+        {
+          "name": "Issued",
+          "args": [
+            "0xE10Ee3ABc968b97D93433e716c4622cb403AC751",
+            "0x100e16610a6cf9c3831fbb351ffaccea3fb37849de784080ac699a93aec88895",
+            "0x561eeb175aef02d4fb22ac14bd5c2c44482cd16dfae48b37be97940fe22c5696",
+            "1798896000"
+          ]
+        }
+      ],
+      "checks": {
+        "valid": {
+          "verdict": "pass",
+          "technicalPass": true,
+          "conclusion": "凭证内容匹配，链上记录有效，签发方状态正常。",
+          "issuerEnabled": true,
+          "revokedAt": 0,
+          "source": "可信部署内的原签发地址登记（地址与现实机构的绑定仍需线下确认）",
+          "integrity": "匹配",
+          "status": "Active",
+          "holder": "未验证",
+          "school": "未审批；演示目录匹配：是",
+          "policyVersion": "B-school-demo-1",
+          "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "credentialId": "0x100e16610a6cf9c3831fbb351ffaccea3fb37849de784080ac699a93aec88895",
+          "commitment": "0x561eeb175aef02d4fb22ac14bd5c2c44482cd16dfae48b37be97940fe22c5696",
+          "query": {
+            "blockNumber": 12263325,
+            "blockHash": "0x01e2c7c26c61623fa3cf1541a865c0e4357b16e575225973256d04eb77810eb2",
+            "blockTimestamp": 1796304660,
+            "at": "2026-12-03T13:31:00.000Z",
+            "chainId": 11155111,
+            "registryAddress": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd"
+          }
+        },
+        "tampered": {
+          "verdict": "fail",
+          "technicalPass": false,
+          "conclusion": "凭证内容与登记不匹配。",
+          "issuerEnabled": true,
+          "revokedAt": 0,
+          "source": "可信部署内的原签发地址登记（地址与现实机构的绑定仍需线下确认）",
+          "integrity": "不匹配",
+          "status": "Active",
+          "holder": "未验证",
+          "school": "未审批；演示目录匹配：是",
+          "policyVersion": "B-school-demo-1",
+          "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "credentialId": "0x100e16610a6cf9c3831fbb351ffaccea3fb37849de784080ac699a93aec88895",
+          "commitment": "0x22c4d2564fdd431a87892405f84f684651db5450261aa0aa92fe01b923d29a26",
+          "query": {
+            "blockNumber": 12263325,
+            "blockHash": "0x01e2c7c26c61623fa3cf1541a865c0e4357b16e575225973256d04eb77810eb2",
+            "blockTimestamp": 1796304660,
+            "at": "2026-12-03T13:31:00.000Z",
+            "chainId": 11155111,
+            "registryAddress": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd"
+          }
+        }
+      },
+      "receiptStatus": "0x1",
+      "finalized": true
+    },
+    {
+      "key": "base-revoke",
+      "label": "基础版撤销同一凭证",
+      "method": "revoke",
+      "args": [
+        "0x100e16610a6cf9c3831fbb351ffaccea3fb37849de784080ac699a93aec88895"
+      ],
+      "transactionHash": "0xdb3942111a9c92b02081936007516addd734ae1a47432d55e052dddc8d09f4c9",
+      "from": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+      "to": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd",
+      "valueEther": "0.0",
+      "gasUsed": 323927,
+      "feeEther": "0.000485890684962317",
+      "block": {
+        "blockNumber": 12263328,
+        "blockHash": "0x3911d8afd37d01141b03d69a1ad54a0acd9fa6d61a46b84dfc2ceff93398328f",
+        "blockTimestamp": 1796304696,
+        "at": "2026-12-03T13:31:36.000Z",
+        "chainId": 11155111,
+        "registryAddress": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd"
+      },
+      "transport": {
+        "type": "0x2",
+        "outerTo": "0xdb9b1e94b5b69df7e401ddbede43491141047db3",
+        "delivery": "MetaMask DelegationManager single execution",
+        "managerRuntimeCodeHash": "0x49c7f94924ffb53300b7e8ee613814d5ba587fd886177f1e72b3203bf17da673",
+        "exactInnerCallVerified": true
+      },
+      "events": [
+        {
+          "name": "Revoked",
+          "args": [
+            "0xE10Ee3ABc968b97D93433e716c4622cb403AC751",
+            "0x100e16610a6cf9c3831fbb351ffaccea3fb37849de784080ac699a93aec88895"
+          ]
+        }
+      ],
+      "checks": {
+        "revoked": {
+          "verdict": "fail",
+          "technicalPass": false,
+          "conclusion": "已撤销。",
+          "issuerEnabled": true,
+          "revokedAt": 1796304696,
+          "source": "可信部署内的原签发地址登记（地址与现实机构的绑定仍需线下确认）",
+          "integrity": "匹配",
+          "status": "已撤销",
+          "holder": "未验证",
+          "school": "未审批；演示目录匹配：是",
+          "policyVersion": "B-school-demo-1",
+          "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "credentialId": "0x100e16610a6cf9c3831fbb351ffaccea3fb37849de784080ac699a93aec88895",
+          "commitment": "0x561eeb175aef02d4fb22ac14bd5c2c44482cd16dfae48b37be97940fe22c5696",
+          "query": {
+            "blockNumber": 12263328,
+            "blockHash": "0x3911d8afd37d01141b03d69a1ad54a0acd9fa6d61a46b84dfc2ceff93398328f",
+            "blockTimestamp": 1796304696,
+            "at": "2026-12-03T13:31:36.000Z",
+            "chainId": 11155111,
+            "registryAddress": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd"
+          }
+        }
+      },
+      "receiptStatus": "0x1",
+      "finalized": true
+    },
+    {
+      "key": "gov-issue",
+      "label": "治理版签发原版凭证",
+      "method": "issue",
+      "args": [
+        "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+        "0x0d5f0a7cf14cf476020f475b96738f915b840121f736de0b4f1d4debcbcae93b",
+        1798896000
+      ],
+      "transactionHash": "0x2e396d468fef9ab8a6a3eb74f7f118cdb10d5d9542dc6d4816b350a7b7c4a916",
+      "from": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+      "to": "0xa4381a4ab488a358474211fdc74010c644dba371",
+      "valueEther": "0.0",
+      "gasUsed": 539000,
+      "feeEther": "0.00080850028567",
+      "block": {
+        "blockNumber": 12263330,
+        "blockHash": "0x3dc2586709cd93642e5bf2b446af7b09be8b560733a3b747bd4ec86dc63e4caa",
+        "blockTimestamp": 1796304720,
+        "at": "2026-12-03T13:32:00.000Z",
+        "chainId": 11155111,
+        "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371"
+      },
+      "transport": {
+        "type": "0x2",
+        "outerTo": "0xdb9b1e94b5b69df7e401ddbede43491141047db3",
+        "delivery": "MetaMask DelegationManager single execution",
+        "managerRuntimeCodeHash": "0x49c7f94924ffb53300b7e8ee613814d5ba587fd886177f1e72b3203bf17da673",
+        "exactInnerCallVerified": true
+      },
+      "events": [
+        {
+          "name": "Issued",
+          "args": [
+            "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+            "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+            "0xE10Ee3ABc968b97D93433e716c4622cb403AC751",
+            "0x0d5f0a7cf14cf476020f475b96738f915b840121f736de0b4f1d4debcbcae93b"
+          ]
+        },
+        {
+          "name": "IssuedDetails",
+          "args": [
+            "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+            "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+            "1798896000",
+            "1"
+          ]
+        }
+      ],
+      "checks": {
+        "valid": {
+          "mode": "testnet",
+          "verdict": "pass",
+          "technicalPass": true,
+          "conclusion": "凭证内容匹配，链上记录有效，签发方状态正常。",
+          "status": "有效",
+          "integrity": true,
+          "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+          "credentialId": "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+          "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "keyEpoch": 1,
+          "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "institutionEnabled": true,
+          "currentEpoch": 1,
+          "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "replacedBy": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "revocationKind": 0,
+          "reasonHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "holder": "未验证",
+          "school": "未审批",
+          "query": {
+            "blockNumber": 12263330,
+            "blockHash": "0x3dc2586709cd93642e5bf2b446af7b09be8b560733a3b747bd4ec86dc63e4caa",
+            "blockTimestamp": 1796304720,
+            "at": "2026-12-03T13:32:00.000Z",
+            "chainId": 11155111,
+            "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371"
+          }
+        },
+        "tampered": {
+          "mode": "testnet",
+          "verdict": "fail",
+          "technicalPass": false,
+          "conclusion": "凭证内容与登记不匹配。",
+          "status": "有效",
+          "integrity": false,
+          "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+          "credentialId": "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+          "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "keyEpoch": 1,
+          "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "institutionEnabled": true,
+          "currentEpoch": 1,
+          "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "replacedBy": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "revocationKind": 0,
+          "reasonHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "holder": "未验证",
+          "school": "未审批",
+          "query": {
+            "blockNumber": 12263330,
+            "blockHash": "0x3dc2586709cd93642e5bf2b446af7b09be8b560733a3b747bd4ec86dc63e4caa",
+            "blockTimestamp": 1796304720,
+            "at": "2026-12-03T13:32:00.000Z",
+            "chainId": 11155111,
+            "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371"
+          }
+        }
+      },
+      "receiptStatus": "0x1",
+      "finalized": true
+    },
+    {
+      "key": "gov-correct",
+      "label": "治理版原子更正并登记新版",
+      "method": "correct",
+      "args": [
+        "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+        "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+        "0xa0fc974cbd8f7c386ecc0f7aec0773df1fafcb800bfe01792994ed14e7847ab7",
+        1798896000,
+        "0x6898185c7724fe3a8b87faecaa0668be3dfa934b7d2a6111cddaf8441d9ebcb6"
+      ],
+      "transactionHash": "0x479d90310868f6c4fb78719137286be583c2e6d162228d89b8204f1e20590865",
+      "from": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+      "to": "0xa4381a4ab488a358474211fdc74010c644dba371",
+      "valueEther": "0.0",
+      "gasUsed": 984984,
+      "feeEther": "0.001477476483627144",
+      "block": {
+        "blockNumber": 12263332,
+        "blockHash": "0x5b38169aab5ec348dc700e55a0751ba01aeb837c5faec2c808bfbd8601bdf000",
+        "blockTimestamp": 1796304744,
+        "at": "2026-12-03T13:32:24.000Z",
+        "chainId": 11155111,
+        "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371"
+      },
+      "transport": {
+        "type": "0x2",
+        "outerTo": "0xdb9b1e94b5b69df7e401ddbede43491141047db3",
+        "delivery": "MetaMask DelegationManager single execution",
+        "managerRuntimeCodeHash": "0x49c7f94924ffb53300b7e8ee613814d5ba587fd886177f1e72b3203bf17da673",
+        "exactInnerCallVerified": true
+      },
+      "events": [
+        {
+          "name": "Revoked",
+          "args": [
+            "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+            "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+            "2",
+            "0x6898185c7724fe3a8b87faecaa0668be3dfa934b7d2a6111cddaf8441d9ebcb6"
+          ]
+        },
+        {
+          "name": "Issued",
+          "args": [
+            "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+            "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+            "0xE10Ee3ABc968b97D93433e716c4622cb403AC751",
+            "0xa0fc974cbd8f7c386ecc0f7aec0773df1fafcb800bfe01792994ed14e7847ab7"
+          ]
+        },
+        {
+          "name": "IssuedDetails",
+          "args": [
+            "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+            "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+            "1798896000",
+            "1"
+          ]
+        },
+        {
+          "name": "Corrected",
+          "args": [
+            "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+            "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+            "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b"
+          ]
+        }
+      ],
+      "checks": {
+        "oldVersion": {
+          "mode": "testnet",
+          "verdict": "fail",
+          "technicalPass": false,
+          "conclusion": "已被更正版替代。",
+          "status": "已被更正版替代",
+          "integrity": true,
+          "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+          "credentialId": "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+          "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "keyEpoch": 1,
+          "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "institutionEnabled": true,
+          "currentEpoch": 1,
+          "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "replacedBy": "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+          "revocationKind": 2,
+          "reasonHash": "0x6898185c7724fe3a8b87faecaa0668be3dfa934b7d2a6111cddaf8441d9ebcb6",
+          "holder": "未验证",
+          "school": "未审批",
+          "query": {
+            "blockNumber": 12263332,
+            "blockHash": "0x5b38169aab5ec348dc700e55a0751ba01aeb837c5faec2c808bfbd8601bdf000",
+            "blockTimestamp": 1796304744,
+            "at": "2026-12-03T13:32:24.000Z",
+            "chainId": 11155111,
+            "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371"
+          }
+        },
+        "newVersion": {
+          "mode": "testnet",
+          "verdict": "pass",
+          "technicalPass": true,
+          "conclusion": "凭证内容匹配，链上记录有效，签发方状态正常。",
+          "status": "有效",
+          "integrity": true,
+          "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+          "credentialId": "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+          "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "keyEpoch": 1,
+          "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "institutionEnabled": true,
+          "currentEpoch": 1,
+          "previousId": "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+          "replacedBy": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "revocationKind": 0,
+          "reasonHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "holder": "未验证",
+          "school": "未审批",
+          "query": {
+            "blockNumber": 12263332,
+            "blockHash": "0x5b38169aab5ec348dc700e55a0751ba01aeb837c5faec2c808bfbd8601bdf000",
+            "blockTimestamp": 1796304744,
+            "at": "2026-12-03T13:32:24.000Z",
+            "chainId": 11155111,
+            "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371"
+          }
+        }
+      },
+      "receiptStatus": "0x1",
+      "finalized": true
+    },
+    {
+      "key": "gov-control",
+      "label": "治理版签发独立有效对照凭证",
+      "method": "issue",
+      "args": [
+        "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "0xd3c01b929e36b98255dfcbabac2c8a823c8ef00c921937dad3d15e89d23330f8",
+        "0x83fd759809f06b6bfa9b11beb75080a8006f959b3f2b5f84a1766a9b70a9c9fe",
+        1798896000
+      ],
+      "transactionHash": "0x97d03f9e9f59590cbfbbc6095fe8c33ce68b1f912d8536c5466e38e7fb2a1fcc",
+      "from": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+      "to": "0xa4381a4ab488a358474211fdc74010c644dba371",
+      "valueEther": "0.0",
+      "gasUsed": 539012,
+      "feeEther": "0.000808518268966988",
+      "block": {
+        "blockNumber": 12263334,
+        "blockHash": "0xaa54e6661eb7db87aea55b2194c58d31d9c2973a4f1d8d5658d234a3bf1a82f1",
+        "blockTimestamp": 1796304780,
+        "at": "2026-12-03T13:33:00.000Z",
+        "chainId": 11155111,
+        "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371"
+      },
+      "transport": {
+        "type": "0x2",
+        "outerTo": "0xdb9b1e94b5b69df7e401ddbede43491141047db3",
+        "delivery": "MetaMask DelegationManager single execution",
+        "managerRuntimeCodeHash": "0x49c7f94924ffb53300b7e8ee613814d5ba587fd886177f1e72b3203bf17da673",
+        "exactInnerCallVerified": true
+      },
+      "events": [
+        {
+          "name": "Issued",
+          "args": [
+            "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+            "0xd3c01b929e36b98255dfcbabac2c8a823c8ef00c921937dad3d15e89d23330f8",
+            "0xE10Ee3ABc968b97D93433e716c4622cb403AC751",
+            "0x83fd759809f06b6bfa9b11beb75080a8006f959b3f2b5f84a1766a9b70a9c9fe"
+          ]
+        },
+        {
+          "name": "IssuedDetails",
+          "args": [
+            "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+            "0xd3c01b929e36b98255dfcbabac2c8a823c8ef00c921937dad3d15e89d23330f8",
+            "1798896000",
+            "1"
+          ]
+        }
+      ],
+      "checks": {
+        "valid": {
+          "mode": "testnet",
+          "verdict": "pass",
+          "technicalPass": true,
+          "conclusion": "凭证内容匹配，链上记录有效，签发方状态正常。",
+          "status": "有效",
+          "integrity": true,
+          "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+          "credentialId": "0xd3c01b929e36b98255dfcbabac2c8a823c8ef00c921937dad3d15e89d23330f8",
+          "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "keyEpoch": 1,
+          "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "institutionEnabled": true,
+          "currentEpoch": 1,
+          "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "replacedBy": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "revocationKind": 0,
+          "reasonHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "holder": "未验证",
+          "school": "未审批",
+          "query": {
+            "blockNumber": 12263334,
+            "blockHash": "0xaa54e6661eb7db87aea55b2194c58d31d9c2973a4f1d8d5658d234a3bf1a82f1",
+            "blockTimestamp": 1796304780,
+            "at": "2026-12-03T13:33:00.000Z",
+            "chainId": 11155111,
+            "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371"
+          }
+        }
+      },
+      "receiptStatus": "0x1",
+      "finalized": true
+    },
+    {
+      "key": "gov-revoke",
+      "label": "治理版撤销更正版",
+      "method": "revoke",
+      "args": [
+        "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+        "0x0aaf2f0db39e0d7c88332382187834657b739dba5d5e853c92747f71d6378ac5"
+      ],
+      "transactionHash": "0x41f3c1b947d0a7ecd0ce87e02284958ecbf940df79a429ab172a0a90534d22b5",
+      "from": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+      "to": "0xa4381a4ab488a358474211fdc74010c644dba371",
+      "valueEther": "0.0",
+      "gasUsed": 425593,
+      "feeEther": "0.000638389723010732",
+      "block": {
+        "blockNumber": 12263337,
+        "blockHash": "0x665b21d4b2a90e3b02d6a5035a8aebe224ed07b9f871595f50029f6826550de8",
+        "blockTimestamp": 1796304816,
+        "at": "2026-12-03T13:33:36.000Z",
+        "chainId": 11155111,
+        "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371"
+      },
+      "transport": {
+        "type": "0x2",
+        "outerTo": "0xdb9b1e94b5b69df7e401ddbede43491141047db3",
+        "delivery": "MetaMask DelegationManager single execution",
+        "managerRuntimeCodeHash": "0x49c7f94924ffb53300b7e8ee613814d5ba587fd886177f1e72b3203bf17da673",
+        "exactInnerCallVerified": true
+      },
+      "events": [
+        {
+          "name": "Revoked",
+          "args": [
+            "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+            "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+            "1",
+            "0x0aaf2f0db39e0d7c88332382187834657b739dba5d5e853c92747f71d6378ac5"
+          ]
+        }
+      ],
+      "checks": {
+        "revoked": {
+          "mode": "testnet",
+          "verdict": "fail",
+          "technicalPass": false,
+          "conclusion": "已撤销。",
+          "status": "已撤销",
+          "integrity": true,
+          "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+          "credentialId": "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+          "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "keyEpoch": 1,
+          "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "institutionEnabled": true,
+          "currentEpoch": 1,
+          "previousId": "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+          "replacedBy": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "revocationKind": 1,
+          "reasonHash": "0x0aaf2f0db39e0d7c88332382187834657b739dba5d5e853c92747f71d6378ac5",
+          "holder": "未验证",
+          "school": "未审批",
+          "query": {
+            "blockNumber": 12263337,
+            "blockHash": "0x665b21d4b2a90e3b02d6a5035a8aebe224ed07b9f871595f50029f6826550de8",
+            "blockTimestamp": 1796304816,
+            "at": "2026-12-03T13:33:36.000Z",
+            "chainId": 11155111,
+            "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371"
+          }
+        },
+        "controlStillValid": {
+          "mode": "testnet",
+          "verdict": "pass",
+          "technicalPass": true,
+          "conclusion": "凭证内容匹配，链上记录有效，签发方状态正常。",
+          "status": "有效",
+          "integrity": true,
+          "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+          "credentialId": "0xd3c01b929e36b98255dfcbabac2c8a823c8ef00c921937dad3d15e89d23330f8",
+          "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "keyEpoch": 1,
+          "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "institutionEnabled": true,
+          "currentEpoch": 1,
+          "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "replacedBy": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "revocationKind": 0,
+          "reasonHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "holder": "未验证",
+          "school": "未审批",
+          "query": {
+            "blockNumber": 12263337,
+            "blockHash": "0x665b21d4b2a90e3b02d6a5035a8aebe224ed07b9f871595f50029f6826550de8",
+            "blockTimestamp": 1796304816,
+            "at": "2026-12-03T13:33:36.000Z",
+            "chainId": 11155111,
+            "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371"
+          }
+        },
+        "originalStillReplaced": {
+          "mode": "testnet",
+          "verdict": "fail",
+          "technicalPass": false,
+          "conclusion": "已被更正版替代。",
+          "status": "已被更正版替代",
+          "integrity": true,
+          "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+          "credentialId": "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+          "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "keyEpoch": 1,
+          "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+          "institutionEnabled": true,
+          "currentEpoch": 1,
+          "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "replacedBy": "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+          "revocationKind": 2,
+          "reasonHash": "0x6898185c7724fe3a8b87faecaa0668be3dfa934b7d2a6111cddaf8441d9ebcb6",
+          "holder": "未验证",
+          "school": "未审批",
+          "query": {
+            "blockNumber": 12263337,
+            "blockHash": "0x665b21d4b2a90e3b02d6a5035a8aebe224ed07b9f871595f50029f6826550de8",
+            "blockTimestamp": 1796304816,
+            "at": "2026-12-03T13:33:36.000Z",
+            "chainId": 11155111,
+            "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371"
+          }
+        }
+      },
+      "receiptStatus": "0x1",
+      "finalized": true
+    }
+  ],
+  "syntheticPackages": {
+    "base": {
+      "payload": {
+        "schemaVersion": 2,
+        "chainId": 11155111,
+        "registryAddress": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "credentialId": "0x100e16610a6cf9c3831fbb351ffaccea3fb37849de784080ac699a93aec88895",
+        "title": "TEST ONLY · 基础版技能凭证",
+        "holderRef": "TEST ONLY · 虚构持有人 A",
+        "validUntil": 1798896000,
+        "category": "技能证书",
+        "level": "高级"
+      },
+      "salt": "0xcd9718644121b3917cb3fe5429937d6881e60551657717a1e6f9b42fb94eb9c0"
+    },
+    "original": {
+      "payload": {
+        "schemaVersion": 3,
+        "chainId": 11155111,
+        "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "credentialId": "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+        "title": "TEST ONLY · 治理版技能凭证原版",
+        "holderRef": "TEST ONLY · 虚构持有人 A",
+        "validUntil": 1798896000,
+        "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "keyEpoch": 1,
+        "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "salt": "0xc21d2b403c4a1e21131e94ed0142e7846c655dd742b876a1ecf085ba44d1b7f1"
+    },
+    "corrected": {
+      "payload": {
+        "schemaVersion": 3,
+        "chainId": 11155111,
+        "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "credentialId": "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+        "title": "TEST ONLY · 治理版技能凭证更正版",
+        "holderRef": "TEST ONLY · 虚构持有人 A",
+        "validUntil": 1798896000,
+        "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "keyEpoch": 1,
+        "previousId": "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff"
+      },
+      "salt": "0xfa508b7d836b4d1d3237d5372a764c77bf09a2767ffb5f2edea2cd31e0dc4f79"
+    },
+    "control": {
+      "payload": {
+        "schemaVersion": 3,
+        "chainId": 11155111,
+        "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "credentialId": "0xd3c01b929e36b98255dfcbabac2c8a823c8ef00c921937dad3d15e89d23330f8",
+        "title": "TEST ONLY · 治理版独立有效对照",
+        "holderRef": "TEST ONLY · 虚构持有人 A",
+        "validUntil": 1798896000,
+        "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "keyEpoch": 1,
+        "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "salt": "0x0d9a46547c3a048d2a4b81fc63cf2a3163cef3c10ca70c41dcd7e22d069787b5"
+    }
+  },
+  "commitments": {
+    "base": "0x561eeb175aef02d4fb22ac14bd5c2c44482cd16dfae48b37be97940fe22c5696",
+    "original": "0x0d5f0a7cf14cf476020f475b96738f915b840121f736de0b4f1d4debcbcae93b",
+    "corrected": "0xa0fc974cbd8f7c386ecc0f7aec0773df1fafcb800bfe01792994ed14e7847ab7",
+    "control": "0x83fd759809f06b6bfa9b11beb75080a8006f959b3f2b5f84a1766a9b70a9c9fe"
+  },
+  "reasons": {
+    "register": {
+      "text": "TEST ONLY v3 验收机构准入",
+      "salt": "0x163e4923caf82437b5ba9fd743ad6b4858ebce13eae1f6a2ac96bc1eb5bf31b8",
+      "hash": "0xe4a1c24bb75dc6abf28bade6638a01b90f1e798a280e30c4ee0eda169c332a0d"
+    },
+    "correct": {
+      "text": "TEST ONLY 证书标题更正",
+      "salt": "0x1a89d3ace1a485c8d858c851058e6b9f569fa94a8544f063a2ef9b749d837cca",
+      "hash": "0x6898185c7724fe3a8b87faecaa0668be3dfa934b7d2a6111cddaf8441d9ebcb6"
+    },
+    "revoke": {
+      "text": "TEST ONLY 结束样本验收",
+      "salt": "0xc041cdaca141968977aa58a06d4b0fd0191117ef73fe3ad7481e323b1f4f7d4e",
+      "hash": "0x0aaf2f0db39e0d7c88332382187834657b739dba5d5e853c92747f71d6378ac5"
+    }
+  },
+  "walletCompatibility": {
+    "impact": "Current web transaction checking rejects valid DelegationManager receipts because the outer transaction recipient differs from the registry. Wallet writes for this acceptance used the temporary signing harness.",
+    "reproductions": [
+      {
+        "step": "gov-correct",
+        "txHash": "0x479d90310868f6c4fb78719137286be583c2e6d162228d89b8204f1e20590865",
+        "message": "交易回执地址不匹配",
+        "confirmedOnChain": true,
+        "outerTo": "0xdb9b1e94b5b69df7e401ddbede43491141047db3",
+        "businessContract": "0xa4381a4ab488a358474211fdc74010c644dba371"
+      },
+      {
+        "step": "base-issue",
+        "txHash": "0xd82299c566eeb2b27de95a0717a2e81628722516fffd2b7805dc664fbd0405e6",
+        "message": "交易回执地址不匹配",
+        "confirmedOnChain": true,
+        "outerTo": "0xdb9b1e94b5b69df7e401ddbede43491141047db3",
+        "businessContract": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd"
+      }
+    ]
+  }
+}

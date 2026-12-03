@@ -1,0 +1,179 @@
+{
+  "checkedAt": "2026-12-03T13:48:53.990Z",
+  "browser": "158.0.8127.89",
+  "cases": [
+    {
+      "name": "base-revoked",
+      "page": "http://127.0.0.1:51888/chain/",
+      "isolatedContext": true,
+      "walletInjected": false,
+      "report": {
+        "verdict": "fail",
+        "technicalPass": false,
+        "conclusion": "已撤销。",
+        "issuerEnabled": true,
+        "revokedAt": 1796304696,
+        "source": "可信部署内的原签发地址登记（地址与现实机构的绑定仍需线下确认）",
+        "integrity": "匹配",
+        "status": "已撤销",
+        "holder": "未验证",
+        "school": "未审批；演示目录匹配：是",
+        "policyVersion": "B-school-demo-1",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "credentialId": "0x100e16610a6cf9c3831fbb351ffaccea3fb37849de784080ac699a93aec88895",
+        "commitment": "0x561eeb175aef02d4fb22ac14bd5c2c44482cd16dfae48b37be97940fe22c5696",
+        "query": {
+          "at": "2026-12-03T13:48:44.954Z",
+          "blockNumber": 12263400,
+          "blockHash": "0x76a4cd3de15b36662ff015d508c370a8961f16e0ddc661067c69ed7d40e9ca77",
+          "chainId": 11155111,
+          "registryAddress": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd"
+        }
+      }
+    },
+    {
+      "name": "governed-replaced",
+      "page": "https://vinzch.github.io/proofpass/upgrade/",
+      "isolatedContext": true,
+      "walletInjected": false,
+      "report": {
+        "mode": "testnet",
+        "verdict": "fail",
+        "technicalPass": false,
+        "conclusion": "已被更正版替代。",
+        "status": "已被更正版替代",
+        "integrity": true,
+        "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "credentialId": "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "keyEpoch": 1,
+        "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "institutionEnabled": true,
+        "currentEpoch": 1,
+        "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "replacedBy": "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+        "revocationKind": 2,
+        "reasonHash": "0x6898185c7724fe3a8b87faecaa0668be3dfa934b7d2a6111cddaf8441d9ebcb6",
+        "holder": "未验证",
+        "school": "未审批",
+        "query": {
+          "mode": "testnet",
+          "chainId": 11155111,
+          "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+          "blockNumber": 12263401,
+          "blockHash": "0x08e4cdb15a85cd4d3799e46c9742ccd3f547fdd284e8e98a9ee15a82844820b7",
+          "blockTimestamp": 1796305716,
+          "at": "2026-12-03T13:48:51.054Z"
+        }
+      }
+    },
+    {
+      "name": "governed-revoked",
+      "page": "https://vinzch.github.io/proofpass/upgrade/",
+      "isolatedContext": true,
+      "walletInjected": false,
+      "report": {
+        "mode": "testnet",
+        "verdict": "fail",
+        "technicalPass": false,
+        "conclusion": "已撤销。",
+        "status": "已撤销",
+        "integrity": true,
+        "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "credentialId": "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "keyEpoch": 1,
+        "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "institutionEnabled": true,
+        "currentEpoch": 1,
+        "previousId": "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+        "replacedBy": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "revocationKind": 1,
+        "reasonHash": "0x0aaf2f0db39e0d7c88332382187834657b739dba5d5e853c92747f71d6378ac5",
+        "holder": "未验证",
+        "school": "未审批",
+        "query": {
+          "mode": "testnet",
+          "chainId": 11155111,
+          "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+          "blockNumber": 12263401,
+          "blockHash": "0x08e4cdb15a85cd4d3799e46c9742ccd3f547fdd284e8e98a9ee15a82844820b7",
+          "blockTimestamp": 1796305716,
+          "at": "2026-12-03T13:48:53.416Z"
+        }
+      }
+    },
+    {
+      "name": "governed-control",
+      "page": "https://vinzch.github.io/proofpass/upgrade/",
+      "isolatedContext": true,
+      "walletInjected": false,
+      "report": {
+        "mode": "testnet",
+        "verdict": "pass",
+        "technicalPass": true,
+        "conclusion": "凭证内容匹配，链上记录有效，签发方状态正常。",
+        "status": "有效",
+        "integrity": true,
+        "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "credentialId": "0xd3c01b929e36b98255dfcbabac2c8a823c8ef00c921937dad3d15e89d23330f8",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "keyEpoch": 1,
+        "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "institutionEnabled": true,
+        "currentEpoch": 1,
+        "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "replacedBy": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "revocationKind": 0,
+        "reasonHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "holder": "未验证",
+        "school": "未审批",
+        "query": {
+          "mode": "testnet",
+          "chainId": 11155111,
+          "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+          "blockNumber": 12263401,
+          "blockHash": "0x08e4cdb15a85cd4d3799e46c9742ccd3f547fdd284e8e98a9ee15a82844820b7",
+          "blockTimestamp": 1796305716,
+          "at": "2026-12-03T13:48:47.561Z"
+        }
+      }
+    },
+    {
+      "name": "governed-tampered",
+      "page": "https://vinzch.github.io/proofpass/upgrade/",
+      "isolatedContext": true,
+      "walletInjected": false,
+      "report": {
+        "mode": "testnet",
+        "verdict": "fail",
+        "technicalPass": false,
+        "conclusion": "凭证内容与登记不匹配。",
+        "status": "有效",
+        "integrity": false,
+        "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "credentialId": "0xd3c01b929e36b98255dfcbabac2c8a823c8ef00c921937dad3d15e89d23330f8",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "keyEpoch": 1,
+        "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "institutionEnabled": true,
+        "currentEpoch": 1,
+        "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "replacedBy": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "revocationKind": 0,
+        "reasonHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "holder": "未验证",
+        "school": "未审批",
+        "query": {
+          "mode": "testnet",
+          "chainId": 11155111,
+          "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+          "blockNumber": 12263399,
+          "blockHash": "0x6b44e476e780a53a0d25da301c51e08b674396796c7576c3861da25aab55f4f4",
+          "blockTimestamp": 1796305680,
+          "at": "2026-12-03T13:48:42.478Z"
+        }
+      }
+    }
+  ]
+}

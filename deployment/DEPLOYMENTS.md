@@ -13,7 +13,7 @@
 | v3 | `ProofPassRegistry` | `0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd` | `0x3ffd880806c3d132c84c059484a586ecb0aef1df63e13f53c5ab89d9f2de566a` | `0xbf2995cd3eb55d1752e601ac2e12eb68dea0e997c90f053ce9f7d1daabe2129e` | 12262348 |
 | v3 | `ProofPassGoverned` | `0xa4381a4ab488a358474211fdc74010c644dba371` | `0x08e37a0a50d12db4b6fcc99bbff9436450f7f220413e9f15250851600908b7cc` | `0x920df9e71b53543c4ce595d55fc9370bf6ece1e6ed9153cd443f2f086361f429` | 12262351 |
 
-基础版管理员为原部署账户，签发地址尚待授权。治理版沿用原三个治理成员，阈值为 2，初始提案数为 0。凭证绑定签发时的合约地址，历史凭证使用 v1 核验入口。
+基础版管理员为原部署账户。治理版沿用原三个治理成员，阈值为 2，部署时提案数为 0。2026-12-03，专用测试签发账户 `0xe10ee3abc968b97d93433e716c4622cb403ac751` 获得基础版授权，并通过治理版提案 #1 完成机构准入。第二票在同一笔交易中批准并执行提案，机构已启用，密钥版本为 1。见 [链上验收证据](../evidence/sepolia-v3-business-acceptance.json)。凭证绑定签发时的合约地址，历史凭证使用 v1 核验入口。
 
 证据见 [链上最终性复核](../evidence/sepolia-v3-finality-confirmed.json)、[双 RPC 部署核验](../evidence/sepolia-v3-cross-check.json)、[基础版部署回执](../evidence/sepolia-deployment-recheck-2026-12-03T09-50-24-685Z.json) 和 [治理版部署回执](../evidence/upgrade-sepolia-deployment-recheck-2026-12-03T09-50-26-271Z.json)。
 

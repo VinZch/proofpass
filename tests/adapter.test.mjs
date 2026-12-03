@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { EventEmitter } from 'node:events';
 import { TestnetContractAdapter } from '../chain/adapters.js';
+import { GovernedAdapter } from '../upgrade/adapter.js';
 const abi = JSON.parse(fs.readFileSync('chain/abi.json'));
+const governedAbi = JSON.parse(fs.readFileSync('upgrade/abi.json'));
 const account = '0x' + '1'.repeat(40),
   registryAddress = '0x' + '2'.repeat(40),
   hash = '0x' + '3'.repeat(64),
-  blockHash = '0x' + '4'.repeat(64);
+  blockHash = '0x' + '4'.repeat(64),
+  delegationManager = '0xdb9b1e94b5b69df7e401ddbede43491141047db3';
 function setup(status = '0x1', reject = false) {
   const progress = [],
     txs = [];
@@ -265,6 +268,91 @@ test('只读重查区分未入块、规范块执行失败和未确认异常', as
     invalid.a.checkTransaction(hash, account),
     (error) => error.confirmed === false && /状态异常/.test(error.message),
   );
+});
+
+test('封装签发的广播跟踪与只读重查均确认目标合约的事件', async () => {
+  const { a, progress, txs } = setup();
+  const direct = await a.checkTransaction(hash, account);
+  assert.equal(direct.wrapped, false);
+  assert.equal(direct.outerTo, registryAddress);
+  const receipt = await a.getReceipt(hash);
+  const event = a.abi.encodeEventLog('Issued', [account, hash, hash, 2000000000]);
+  a.getReceipt = async () => ({
+    ...receipt,
+    to: delegationManager,
+    logs: [{ ...event, address: registryAddress }],
+  });
+  const sent = await a.issue(account, hash, hash, 2000000000);
+  const checked = await a.checkTransaction(hash, account);
+  for (const result of [sent, checked, progress.at(-1)]) {
+    assert.equal(result.confirmed, true);
+    assert.equal(result.to, registryAddress);
+    assert.equal(result.outerTo, delegationManager);
+    assert.equal(result.wrapped, true);
+  }
+  assert.equal(txs.length, 1);
+});
+
+test('治理版封装更正使用治理 ABI，且兼容其他封装地址', async () => {
+  const { a, wallet } = setup();
+  const governed = new GovernedAdapter(a.config, governedAbi, { readProvider: wallet });
+  governed.getDeploymentInfo = async () => {};
+  const receipt = await a.getReceipt(hash);
+  const event = governed.abi.encodeEventLog('Corrected', [hash, blockHash, hash]);
+  governed.getReceipt = async () => ({
+    ...receipt,
+    to: account,
+    logs: [{ ...event, address: registryAddress }],
+  });
+  const result = await governed.checkTransaction(hash);
+  assert.equal(result.confirmed, true);
+  assert.equal(result.to, registryAddress);
+  assert.equal(result.outerTo, account);
+  assert.equal(result.wrapped, true);
+});
+
+test('封装交易缺少可解码的目标事件或发送者不符时拒绝确认', async () => {
+  const { a } = setup();
+  const receipt = { ...(await a.getReceipt(hash)), to: delegationManager };
+  const event = a.abi.encodeEventLog('Issued', [account, hash, hash, 2000000000]);
+  const log = { ...event, address: registryAddress };
+  for (const overrides of [
+    {},
+    { logs: [] },
+    { logs: [{ ...log, address: delegationManager }] },
+    { logs: [{ ...log, topics: [hash, ...log.topics.slice(1)] }] },
+    { logs: [{ ...log, data: '0x' }] },
+    { logs: [log], from: delegationManager },
+    { logs: [log], to: null },
+    { logs: [log], status: '0x0' },
+  ]) {
+    a.getReceipt = async () => ({ ...receipt, ...overrides });
+    await assert.rejects(
+      a.checkTransaction(hash, account),
+      (error) => error.confirmed === false && /地址不匹配/.test(error.message),
+    );
+  }
+  a.getReceipt = async () => ({ ...receipt, logs: [null, { ...log, data: '0x' }, log] });
+  assert.equal((await a.checkTransaction(hash, account)).confirmed, true);
+});
+
+test('封装交易的目标事件无法绕过状态和规范区块校验', async () => {
+  const { a, wallet } = setup();
+  const receipt = await a.getReceipt(hash);
+  const event = a.abi.encodeEventLog('Issued', [account, hash, hash, 2000000000]);
+  a.getReceipt = async () => ({
+    ...receipt,
+    to: delegationManager,
+    status: 'invalid',
+    logs: [{ ...event, address: registryAddress }],
+  });
+  await assert.rejects(a.checkTransaction(hash, account), /状态异常/);
+  const wrapped = await a.getReceipt(hash);
+  a.getReceipt = async () => ({ ...wrapped, status: '0x1' });
+  const request = wallet.request;
+  wallet.request = async (rpc) =>
+    rpc.method === 'eth_getBlockByNumber' ? { number: '0x1', hash } : request(rpc);
+  await assert.rejects(a.checkTransaction(hash, account), /重组/);
 });
 
 test('部署读取绑定配置交易哈希与规范区块编号', async () => {

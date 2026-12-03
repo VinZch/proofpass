@@ -225,6 +225,8 @@ function trackTransaction(entry) {
     blockNumber: confirmed ? entry.blockNumber : undefined,
     blockHash: confirmed ? entry.blockHash : undefined,
     receiptStatus: confirmed ? entry.receiptStatus : undefined,
+    outerTo: confirmed ? entry.outerTo : undefined,
+    wrapped: confirmed ? entry.wrapped : undefined,
     confirmed,
     finality: confirmed ? entry.finality : undefined,
     queriedAt: entry.queriedAt ?? new Date().toISOString(),
@@ -766,7 +768,11 @@ async function propose() {
     actor,
   );
   const receipt = await adapter.getReceipt(r.transactionHash);
-  const event = receipt.logs
+  const registryAddress = config.registryAddress.toLowerCase();
+  const event = receipt?.logs
+    ?.filter(
+      (log) => typeof log?.address === 'string' && log.address.toLowerCase() === registryAddress,
+    )
     .map((l) => {
       try {
         return adapter.abi.parseLog(l);

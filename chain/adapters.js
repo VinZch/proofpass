@@ -288,6 +288,7 @@ export class TestnetContractAdapter extends LedgerAdapter {
       rpc: this.rpc.bind(this),
       getReceipt: this.getReceipt.bind(this),
       config: this.config,
+      abi: this.abi,
       hash,
       expectedAccount,
     });

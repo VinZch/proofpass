@@ -28,16 +28,42 @@ export function transactionContext(config, hash, account) {
   };
 }
 
-export async function readTransactionResult({ rpc, getReceipt, config, hash, expectedAccount }) {
+function hasRegistryEvent(logs, abi, registryAddress) {
+  if (!Array.isArray(logs)) return false;
+  return logs.some((log) => {
+    if (typeof log?.address !== 'string' || log.address.toLowerCase() !== registryAddress)
+      return false;
+    try {
+      const event = abi.parseLog(log);
+      if (!event) return false;
+      // Ethers can defer decoding errors until event arguments are read.
+      event.args.toArray();
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
+export async function readTransactionResult({
+  rpc,
+  getReceipt,
+  config,
+  abi,
+  hash,
+  expectedAccount,
+}) {
   const context = transactionContext(config, hash, expectedAccount);
   const receipt = await getReceipt(hash);
   if (!receipt) return { ...context, state: '待打包', queriedAt: new Date().toISOString() };
   if (receipt.transactionHash?.toLowerCase() !== hash.toLowerCase())
     throw new Error('交易回执哈希不匹配');
+  const from = typeof receipt.from === 'string' ? receipt.from.toLowerCase() : null;
+  const outerTo = typeof receipt.to === 'string' ? receipt.to.toLowerCase() : null;
   if (
-    !isAddress(receipt.from?.toLowerCase()) ||
-    receipt.to?.toLowerCase() !== config.registryAddress.toLowerCase() ||
-    (expectedAccount && receipt.from.toLowerCase() !== expectedAccount.toLowerCase())
+    !isAddress(from) ||
+    !isAddress(outerTo) ||
+    (expectedAccount && from !== context.expectedAccount)
   ) {
     throw new Error('交易回执地址不匹配');
   }
@@ -48,9 +74,18 @@ export async function readTransactionResult({ rpc, getReceipt, config, hash, exp
   if (!block || block.hash !== receipt.blockHash || rpcQuantity(block.number) !== receiptNumber) {
     throw new Error('交易区块已重组或不匹配，请重新确认');
   }
+  const registryAddress = config.registryAddress.toLowerCase();
+  const wrapped = outerTo !== registryAddress;
+  if (
+    wrapped &&
+    (receipt.status !== '0x1' || !hasRegistryEvent(receipt.logs, abi, registryAddress))
+  )
+    throw new Error('交易回执地址不匹配');
   const result = {
     ...context,
-    from: receipt.from.toLowerCase(),
+    from,
+    outerTo,
+    wrapped,
     state: '已入块成功',
     phase: 'confirmed',
     confirmed: true,

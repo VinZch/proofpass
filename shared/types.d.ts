@@ -38,6 +38,8 @@ export interface TransactionResult {
   transactionHash?: string;
   confirmed?: boolean;
   receiptStatus?: string;
+  outerTo?: string;
+  wrapped?: boolean;
 }
 
 export interface Query {
