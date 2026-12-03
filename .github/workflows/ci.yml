@@ -31,7 +31,8 @@ jobs:
       - run: npm run evidence:verify
   browser:
     name: 浏览器端到端
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 provides Chromium and dependency mappings for Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
