@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-17T08:27:56.071Z",
+  "policy": "evidence/ 只允许 scripts/evidence.mjs record 写入；测试产物写入 artifacts/test-output/。verify 会重算 sha256 并报告改动。",
+  "generatedAt": "2026-12-03T11:15:01.134Z",
   "files": {
     "browser-chain-desktop.png": {
       "sha256": "2c6312a0725b6e1f694210510915c32739cce856fe4030c0e2fe8dc45e50d24a",
@@ -106,6 +107,13 @@
       "recordedAt": "2026-11-04T13:10:34.041Z",
       "note": "backfill",
       "commit": null
+    },
+    "sepolia-deployment-recheck-2026-12-03T09-50-24-685Z.json": {
+      "sha256": "10c48b9c9f6d03ec35a9128300563eb2bc2972a1110b3ba4946a5375b623ac7b",
+      "size": 15598,
+      "recordedAt": "2026-12-03T09:50:24.687Z",
+      "note": "verify-deployment.mjs 只读核验，区块 12262348",
+      "commit": "a4c6134"
     },
     "sepolia-deployment.json": {
       "sha256": "a3f871d8dbc0d42e98b967dab0712eacd9dec7a9bfe692a5081f3feda96c287d",
@@ -232,6 +240,20 @@
       "recordedAt": "2026-11-04T12:44:11.843Z",
       "note": "backfill",
       "commit": null
+    },
+    "sepolia-v3-cross-check.json": {
+      "sha256": "483317675ca9a7847bd1894d7a8986a44fcee28fbe1c78cf5dd19a66b8a320ad",
+      "size": 3838,
+      "recordedAt": "2026-12-03T09:50:26.440Z",
+      "note": "PublicNode 与 Tenderly 在两笔创建区块交叉核对交易、回执、创建输入、运行时代码和初始合约权限",
+      "commit": "a4c6134"
+    },
+    "sepolia-v3-finality-confirmed.json": {
+      "sha256": "ab59ba01f00e56fa50c56fd4f7b8c4a2595e96229b738df663d310a1333d31b7",
+      "size": 1734,
+      "recordedAt": "2026-12-03T11:15:01.125Z",
+      "note": "两家 Sepolia RPC 复核 v3 部署交易达到 finalized",
+      "commit": "a4c6134"
     },
     "showcase.css": {
       "sha256": "511f5b8306180857090be0eef82d3dae064ee8cb621a876b4951a09cd80abcf6",
@@ -498,6 +520,13 @@
       "recordedAt": "2026-11-07T04:27:55.398Z",
       "note": "backfill",
       "commit": null
+    },
+    "upgrade-sepolia-deployment-recheck-2026-12-03T09-50-26-271Z.json": {
+      "sha256": "4884445370dd2e19d08124af2ac940a3cb3938286560c4691a8318556be17a9e",
+      "size": 47054,
+      "recordedAt": "2026-12-03T09:50:26.273Z",
+      "note": "verify-upgrade-deployment.mjs 只读核验，区块 12262351，最终性 pending",
+      "commit": "a4c6134"
     },
     "upgrade-sepolia-deployment.json": {
       "sha256": "151d473a56a350d54dfc2c93701b83cd26573d05edd5c4fd0d04c146304dfa9a",
@@ -954,6 +983,5 @@
       "note": "backfill",
       "commit": null
     }
-  },
-  "policy": "evidence/ 只允许 scripts/evidence.mjs record 写入；测试产物写入 artifacts/test-output/。verify 会重算 sha256 并报告改动。"
+  }
 }

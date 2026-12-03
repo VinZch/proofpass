@@ -59,7 +59,8 @@ export async function verifyDeployment(rawArgs = process.argv.slice(2)) {
   const artifactPath =
     artifactIndex >= 0 ? rawArgs[artifactIndex + 1] : 'artifacts/ProofPassGoverned.json';
   const args = rawArgs.filter(
-    (argument, index) => !argument.startsWith('--') && index !== artifactIndex + 1,
+    (argument, index) =>
+      !argument.startsWith('--') && (artifactIndex < 0 || index !== artifactIndex + 1),
   );
   const [rpcUrl, addressInput, hash, ownersFile, thresholdInput, expectedDeployer] = args;
   const address = addressInput?.toLowerCase(),

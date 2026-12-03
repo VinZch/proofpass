@@ -19,7 +19,8 @@ if (artifactIndex >= 0 && !rawArgs[artifactIndex + 1]) throw new Error('--artifa
 const artifactPath =
   artifactIndex >= 0 ? rawArgs[artifactIndex + 1] : 'artifacts/ProofPassRegistry.json';
 const [rpcUrl, addressInput, hash] = rawArgs.filter(
-  (argument, index) => !argument.startsWith('--') && index !== artifactIndex + 1,
+  (argument, index) =>
+    !argument.startsWith('--') && (artifactIndex < 0 || index !== artifactIndex + 1),
 );
 const address = addressInput?.toLowerCase();
 if (

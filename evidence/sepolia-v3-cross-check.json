@@ -1,0 +1,92 @@
+{
+  "chainId": 11155111,
+  "checkedAt": "2026-12-03T09:49:46.734Z",
+  "deployments": [
+    {
+      "contract": "ProofPassRegistry v3",
+      "primary": {
+        "provider": "ethereum-sepolia.publicnode.com",
+        "hash": "0x3ffd880806c3d132c84c059484a586ecb0aef1df63e13f53c5ab89d9f2de566a",
+        "address": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd",
+        "from": "0xcDF9996213eFdfC6014F9ab4c3554CD4E6e398Ac",
+        "blockNumber": 12262348,
+        "blockHash": "0x0ce7900d93a66f4887f33bc4fabb6c8ccc776515843ec342c7fdd899e1f3d8ed",
+        "runtimeCodeHash": "0xbf2995cd3eb55d1752e601ac2e12eb68dea0e997c90f053ce9f7d1daabe2129e",
+        "gasUsed": 4571798,
+        "networkFeeETH": "0.006857697301738668",
+        "initialState": {
+          "admin": "0xcDF9996213eFdfC6014F9ab4c3554CD4E6e398Ac",
+          "pendingAdmin": "0x0000000000000000000000000000000000000000",
+          "issuerEnabled": false
+        },
+        "finalizedBlock": 12262275,
+        "finality": "pending"
+      },
+      "witness": {
+        "provider": "gateway.tenderly.co",
+        "hash": "0x3ffd880806c3d132c84c059484a586ecb0aef1df63e13f53c5ab89d9f2de566a",
+        "address": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd",
+        "from": "0xcDF9996213eFdfC6014F9ab4c3554CD4E6e398Ac",
+        "blockNumber": 12262348,
+        "blockHash": "0x0ce7900d93a66f4887f33bc4fabb6c8ccc776515843ec342c7fdd899e1f3d8ed",
+        "runtimeCodeHash": "0xbf2995cd3eb55d1752e601ac2e12eb68dea0e997c90f053ce9f7d1daabe2129e",
+        "gasUsed": 4571798,
+        "networkFeeETH": "0.006857697301738668",
+        "initialState": {
+          "admin": "0xcDF9996213eFdfC6014F9ab4c3554CD4E6e398Ac",
+          "pendingAdmin": "0x0000000000000000000000000000000000000000",
+          "issuerEnabled": false
+        },
+        "finalizedBlock": 12262275,
+        "finality": "pending"
+      }
+    },
+    {
+      "contract": "ProofPassGoverned v3",
+      "primary": {
+        "provider": "ethereum-sepolia.publicnode.com",
+        "hash": "0x08e37a0a50d12db4b6fcc99bbff9436450f7f220413e9f15250851600908b7cc",
+        "address": "0xa4381a4ab488a358474211fdc74010c644dba371",
+        "from": "0xcDF9996213eFdfC6014F9ab4c3554CD4E6e398Ac",
+        "blockNumber": 12262351,
+        "blockHash": "0xa8f392433250c7f8b8685eb5500aae32dd8bbb52c36e9f8266eb48c8d9a45c55",
+        "runtimeCodeHash": "0x920df9e71b53543c4ce595d55fc9370bf6ece1e6ed9153cd443f2f086361f429",
+        "gasUsed": 12947624,
+        "networkFeeETH": "0.019421436854543184",
+        "initialState": {
+          "threshold": 2,
+          "proposalCount": 0,
+          "governors": [
+            "0xcDF9996213eFdfC6014F9ab4c3554CD4E6e398Ac",
+            "0x3242e9b46a6f43283BfF0d91c92dE8545F195009",
+            "0xeE778D5339dd8f9D1CecE5aD458f0805809B63Bc"
+          ]
+        },
+        "finalizedBlock": 12262275,
+        "finality": "pending"
+      },
+      "witness": {
+        "provider": "gateway.tenderly.co",
+        "hash": "0x08e37a0a50d12db4b6fcc99bbff9436450f7f220413e9f15250851600908b7cc",
+        "address": "0xa4381a4ab488a358474211fdc74010c644dba371",
+        "from": "0xcDF9996213eFdfC6014F9ab4c3554CD4E6e398Ac",
+        "blockNumber": 12262351,
+        "blockHash": "0xa8f392433250c7f8b8685eb5500aae32dd8bbb52c36e9f8266eb48c8d9a45c55",
+        "runtimeCodeHash": "0x920df9e71b53543c4ce595d55fc9370bf6ece1e6ed9153cd443f2f086361f429",
+        "gasUsed": 12947624,
+        "networkFeeETH": "0.019421436854543184",
+        "initialState": {
+          "threshold": 2,
+          "proposalCount": 0,
+          "governors": [
+            "0xcDF9996213eFdfC6014F9ab4c3554CD4E6e398Ac",
+            "0x3242e9b46a6f43283BfF0d91c92dE8545F195009",
+            "0xeE778D5339dd8f9D1CecE5aD458f0805809B63Bc"
+          ]
+        },
+        "finalizedBlock": 12262275,
+        "finality": "pending"
+      }
+    }
+  ]
+}

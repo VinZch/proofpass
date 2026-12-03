@@ -36,7 +36,7 @@
 打开网站即可查询和核验凭证。需要签发或进行治理操作时，连接 MetaMask 并切换到 **Sepolia**；签发需要相应机构权限，发送交易需要少量 Sepolia 测试币。
 
 - 网络：Ethereum Sepolia（Chain ID：`11155111`）
-- 合约：[`0x623b2e6a55003da0aa144ef0ec53547af3f61410`](https://sepolia.etherscan.io/address/0x623b2e6a55003da0aa144ef0ec53547af3f61410)
+- 本发布包配置的 v3 合约：[`0xa4381a4ab488a358474211fdc74010c644dba371`](https://sepolia.etherscan.io/address/0xa4381a4ab488a358474211fdc74010c644dba371)
 
 ## 本地运行
 

@@ -4,10 +4,11 @@
   "chainName": "Sepolia",
   "secondaryRpcUrl": "https://gateway.tenderly.co/public/sepolia",
   "rpcUrl": "https://ethereum-sepolia.publicnode.com",
-  "registryAddress": "0xdaf9d8f06bc5895a79a4cdae66ec3ea262435149",
-  "deploymentTxHash": "0x31295221993f326284ec0d5f16c7cc5978fddbc831a6a648897e2d6169677473",
-  "runtimeCodeHash": "0xe78d184febd310ae8838745377afc6f537cb982cca3b983d0e66578edbdb665c",
+  "registryAddress": "0x8ca280ad655bd969fb81c7b1ef1f94028c1eb7cd",
+  "deploymentTxHash": "0x3ffd880806c3d132c84c059484a586ecb0aef1df63e13f53c5ab89d9f2de566a",
+  "runtimeCodeHash": "0xbf2995cd3eb55d1752e601ac2e12eb68dea0e997c90f053ce9f7d1daabe2129e",
   "deploymentStatus": "deployed",
   "maxBlockAgeSeconds": 300,
-  "policyVersion": "B-school-demo-1"
+  "policyVersion": "B-school-demo-1",
+  "registryVersion": 3
 }

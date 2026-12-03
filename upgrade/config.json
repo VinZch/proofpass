@@ -2,9 +2,10 @@
   "mode": "testnet",
   "chainId": 11155111,
   "deploymentStatus": "deployed",
-  "registryAddress": "0x623b2e6a55003da0aa144ef0ec53547af3f61410",
-  "deploymentTxHash": "0x069e1a31d7ffd37aaaa17e079c120633c7eab8bb7d1bb0a30983a51e12d72bb7",
-  "runtimeCodeHash": "0x290a4d7de547f18edd9876758adfcf27834a9808a258386f4fa2f75c427f9591",
+  "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+  "deploymentTxHash": "0x08e37a0a50d12db4b6fcc99bbff9436450f7f220413e9f15250851600908b7cc",
+  "runtimeCodeHash": "0x920df9e71b53543c4ce595d55fc9370bf6ece1e6ed9153cd443f2f086361f429",
+  "rpcUrl": "https://ethereum-sepolia.publicnode.com",
   "secondaryRpcUrl": "https://gateway.tenderly.co/public/sepolia",
-  "rpcUrl": "https://ethereum-sepolia.publicnode.com"
+  "governanceVersion": 3
 }
