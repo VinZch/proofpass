@@ -36,6 +36,7 @@ APP_FILES = (
     "upgrade/app.js",
     "upgrade/adapter.js",
     "upgrade/protocol.js",
+    "upgrade/presentation.js",
     "upgrade/bootstrap.js",
     "upgrade/style.css",
     "upgrade/config.json",

@@ -1,5 +1,11 @@
 import { GovernedAdapter } from './adapter.js';
 import { ZERO, validatePackage, commitment, verifyPackage, recordStatus } from './protocol.js';
+import {
+  acceptHolderPresentation,
+  createHolderChallenge,
+  holderSigningPayload,
+  verifyHolderSignature,
+} from './presentation.js';
 import { random32, is32, isAddress } from '../chain/protocol.js';
 import { credentialDrafts, recoverDraft } from '../shared/drafts.js';
 import {
@@ -141,9 +147,7 @@ function saveReason(reason) {
   downloadJson('ProofPass-reason-' + reason.reasonHash.slice(2, 12) + '.json', reason);
 }
 function fileName(value, draft = false) {
-  return (
-    'ProofPass-v3-' + value.payload.credentialId.slice(2, 10) + (draft ? '-draft.json' : '.json')
-  );
+  return `ProofPass-v${value.payload.schemaVersion}-${value.payload.credentialId.slice(2, 10)}${draft ? '-draft.json' : '.json'}`;
 }
 function refreshDrafts() {
   renderDrafts(
@@ -188,6 +192,7 @@ function invalidateReport() {
   delete $('verdict').dataset.verdict;
   $('report').disabled = true;
   $('verdict').textContent = '当前结论待重新查询。';
+  $('holder-proof-status').textContent = '';
 }
 function invalidateHistory(message = '机构或凭证编号已变化，请重新查询。') {
   history = null;
@@ -256,6 +261,7 @@ function permissions() {
     $(id).disabled = !pkg;
     $(id).title = pkg ? '' : '请先导入或签发凭证';
   }
+  $('holder-proof').hidden = pkg?.payload.schemaVersion !== 4;
   const governor = Boolean(account && role.includes('治理成员'));
   const issuer = Boolean(account && role.includes('签发方'));
   $('governance-fields').hidden = !governor;
@@ -479,6 +485,7 @@ function setPackage(value) {
       ['凭证编号', pkg.payload.credentialId],
       ['签发账户', pkg.payload.issuer],
       ['密钥版本', pkg.payload.keyEpoch],
+      ...(pkg.payload.holderAddress ? [['持有人钱包', pkg.payload.holderAddress]] : []),
       ['登记', pkg.receipt ? '已附交易记录' : '待查询登记状态'],
     ]),
   );
@@ -492,6 +499,11 @@ async function verify() {
   const token = generation;
   const result = await verifyPackage(pkg, adapter, config);
   if (token !== generation) throw new Error('查询期间账户或网络变化，请重查');
+  showVerification(result);
+  notify('当前凭证状态：' + report.status);
+}
+function showVerification(result) {
+  clearTimeout(timer);
   report = result;
   expiresAt = Date.now() + 60000;
   renderVerdict(
@@ -502,6 +514,7 @@ async function verify() {
       ['内容', report.integrity ? '匹配' : '不匹配'],
       ['密钥版本', report.keyEpoch],
       ['查询区块', report.query.blockNumber],
+      ...(report.holderPresentation ? [['持有人出示', report.holderPresentation.state]] : []),
     ],
     report.replacedBy && report.replacedBy !== ZERO
       ? () =>
@@ -519,7 +532,6 @@ async function verify() {
     invalidateReport();
     $('verdict').textContent = '结果已过期，点击“查询凭证状态”重新核验。';
   }, 60000);
-  notify('当前凭证状态：' + report.status);
 }
 async function issue() {
   const actor = needAccount(),
@@ -536,9 +548,12 @@ async function issue() {
     until <= Math.max(Math.floor(Date.now() / 1000), s.query.blockTimestamp)
   )
     invalidField('expires', '有效期须晚于当前时间，请重新选择。');
+  const holderAddress = $('holder-address').value.trim().toLowerCase();
+  if (holderAddress && !isAddress(holderAddress))
+    invalidField('holder-address', '持有人钱包地址格式无效。');
   const next = {
     payload: {
-      schemaVersion: 3,
+      schemaVersion: holderAddress ? 4 : 3,
       chainId: config.chainId,
       registryAddress: config.registryAddress,
       institution: org,
@@ -548,6 +563,7 @@ async function issue() {
       previousId: old,
       title: required('title'),
       holderRef: required('holder'),
+      ...(holderAddress ? { holderAddress } : {}),
       validUntil: until,
     },
     salt: random32(),
@@ -874,7 +890,71 @@ $('open-link').onclick = () =>
   });
 $('download').onclick = () => pkg && downloadJson(fileName(pkg, !pkg.receipt), pkg);
 $('share').onclick = () => pkg && sharePackage(pkg);
-$('report').onclick = () => report && downloadJson('ProofPass-v3-report.json', report);
+$('report').onclick = () =>
+  report && downloadJson(`ProofPass-v${pkg.payload.schemaVersion}-report.json`, report);
+async function readPresentationFile(id) {
+  const file = $(id).files[0];
+  if (!file || file.size > 12000) invalidField(id, '请选择小于 12 KB 的 JSON 文件。');
+  try {
+    return JSON.parse(await file.text());
+  } catch {
+    invalidField(id, '无法读取挑战或出示 JSON 文件。');
+  }
+}
+$('holder-create-challenge').onclick = () =>
+  run(async () => {
+    const challenge = await createHolderChallenge(
+      pkg,
+      adapter,
+      config,
+      required('holder-audience'),
+      required('holder-purpose'),
+    );
+    downloadJson('ProofPass-holder-challenge.json', challenge);
+    $('holder-proof-status').textContent = '挑战已下载，10 分钟内有效。请发给持有人。';
+    notify('挑战已生成。');
+  });
+$('holder-sign').onclick = () =>
+  run(async () => {
+    const challenge = await readPresentationFile('holder-challenge-file');
+    const signingPayload = await holderSigningPayload(pkg, challenge, config);
+    const signer = local ? window.ethereum : await selectWallet();
+    if (!signer) throw new Error('请连接支持 EIP-712 的持有人钱包。');
+    const [address] = await signer.request({ method: 'eth_requestAccounts' });
+    if (address?.toLowerCase() !== challenge.holder)
+      throw new Error('请切换到凭证绑定的持有人钱包。');
+    const chain = await signer.request({ method: 'eth_chainId' });
+    if (Number(BigInt(chain)) !== config.chainId)
+      throw new Error('请将持有人钱包切换至当前工作台网络。');
+    const signature = await signer.request({
+      method: 'eth_signTypedData_v4',
+      params: [address, JSON.stringify(signingPayload)],
+    });
+    verifyHolderSignature(signingPayload, signature);
+    if (challenge.expiresAt * 1000 <= Date.now()) throw new Error('持有人挑战已过期，请重新生成。');
+    downloadJson('ProofPass-holder-presentation.json', { version: 1, challenge, signature });
+    $('holder-proof-status').textContent = '出示文件已下载，请发给生成挑战的核验方。';
+    notify('持有人签名已完成。');
+  });
+$('holder-accept').onclick = () =>
+  run(async () => {
+    const token = generation;
+    const credential = pkg;
+    const assertCurrentPresentation = () => {
+      assertCurrent(token);
+      if (pkg !== credential) throw new Error('核验期间已切换凭证，请重新核验。');
+    };
+    invalidateReport();
+    const proof = await readPresentationFile('holder-presentation-file');
+    assertCurrentPresentation();
+    const result = await acceptHolderPresentation(credential, proof, adapter, config, {
+      assertCurrent: assertCurrentPresentation,
+    });
+    assertCurrentPresentation();
+    showVerification(result);
+    $('holder-proof-status').textContent = '持有人钱包控制已验证，挑战已使用。';
+    notify('持有人出示核验通过。');
+  });
 $('copy-details').onclick = () =>
   run(async () => {
     await navigator.clipboard.writeText($('details').textContent);

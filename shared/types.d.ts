@@ -25,6 +25,7 @@ export interface GovernedPayload extends CredentialPayload {
   institution: string;
   keyEpoch: number;
   previousId: string;
+  holderAddress?: string;
 }
 
 export interface CredentialPackage<P extends CredentialPayload = CredentialPayload> {

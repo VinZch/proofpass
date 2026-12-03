@@ -43,8 +43,9 @@ with tempfile.TemporaryDirectory(prefix='proofpass-public-build-') as directory:
         checks = {
             'upgrade/index.html': ('style.css', 'bootstrap.js'),
             'upgrade/bootstrap.js': ('./app.js', '../chain/vendor/ethers.js'),
-            'upgrade/app.js': ('./adapter.js', './protocol.js', '../chain/protocol.js'),
+            'upgrade/app.js': ('./adapter.js', './protocol.js', './presentation.js', '../chain/protocol.js'),
             'upgrade/adapter.js': ('../chain/adapters.js', '../chain/protocol.js', './protocol.js'),
+            'upgrade/presentation.js': ('../chain/vendor/ethers.js', '../chain/protocol.js', './protocol.js'),
             'chain/adapters.js': ('./vendor/ethers.js', './protocol.js', './rpc.js', './deployment.js', './transaction.js'),
             'chain/transaction.js': ('./protocol.js', './rpc.js'),
             'chain/deployment.js': ('./vendor/ethers.js', './protocol.js', './rpc.js'),

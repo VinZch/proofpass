@@ -286,9 +286,19 @@
                 ><input id="title" value="" placeholder="填写证书标题" maxlength="200" /><label
                   for="holder"
                   >持有人代号</label
-                ><input id="holder" value="" placeholder="填写持有人代号" maxlength="200" /><label
-                  for="expires"
-                  >有效期至 <small id="expiry-zone"></small></label
+                ><input id="holder" value="" placeholder="填写持有人代号" maxlength="200" />
+                <label for="holder-address">持有人钱包地址（可选）</label>
+                <input
+                  id="holder-address"
+                  maxlength="42"
+                  placeholder="0x 开头的完整地址"
+                  spellcheck="false"
+                  aria-describedby="holder-address-help"
+                />
+                <p id="holder-address-help" class="hint">
+                  仅填写已通过线下流程核对的地址。地址随凭证文件分享。
+                </p>
+                <label for="expires">有效期至 <small id="expiry-zone"></small></label
                 ><input id="expires" type="datetime-local" />
                 <details class="draft-card">
                   <summary>预览凭证草稿</summary>
@@ -474,6 +484,29 @@
               <p id="result-age"></p>
               <button id="report" disabled>下载查询结果</button>
             </article>
+            <details id="holder-proof" hidden>
+              <summary>持有人钱包出示</summary>
+              <article>
+                <p class="hint">
+                  核验方在同一浏览器生成挑战并验收。签名只证明对已绑定钱包的控制，身份与学校审批仍需独立核对。
+                </p>
+                <h3>核验方生成挑战</h3>
+                <label for="holder-audience">接收学校</label>
+                <input id="holder-audience" maxlength="120" />
+                <label for="holder-purpose">核验用途</label>
+                <input id="holder-purpose" maxlength="120" />
+                <button id="holder-create-challenge" type="button">生成并下载挑战</button>
+                <h3>持有人签名</h3>
+                <label for="holder-challenge-file">核验方发来的挑战文件</label>
+                <input id="holder-challenge-file" type="file" accept=".json,application/json" />
+                <button id="holder-sign" type="button">用绑定钱包签名并下载</button>
+                <h3>核验方验收出示</h3>
+                <label for="holder-presentation-file">持有人签名后的出示文件</label>
+                <input id="holder-presentation-file" type="file" accept=".json,application/json" />
+                <button id="holder-accept" type="button">核验并使用挑战</button>
+                <p id="holder-proof-status" role="status"></p>
+              </article>
+            </details>
             <details id="record-lookup">
               <summary>仅查询凭证编号与版本</summary>
               <article>

@@ -20,14 +20,17 @@ export function validatePackage(pkg, config) {
     'holderRef',
     'validUntil',
   ];
+  if (p?.schemaVersion === 4) fields.push('holderAddress');
   if (!p || Object.keys(p).sort().join() !== fields.sort().join())
     throw new Error('凭证文件格式不受支持，请导入当前工作台导出的凭证文件。');
   if (
-    p.schemaVersion !== 3 ||
+    ![3, 4].includes(p.schemaVersion) ||
     p.chainId !== config.chainId ||
     p.registryAddress !== config.registryAddress?.toLowerCase()
   )
     throw new Error('此凭证与当前工作台的网络或合约不匹配，请检查凭证文件。');
+  if (p.schemaVersion === 4 && !isAddress(p.holderAddress))
+    throw new Error('凭证绑定的持有人钱包地址无效。');
   if (
     !is32(p.institution) ||
     !is32(p.credentialId) ||
@@ -52,7 +55,7 @@ export function validatePackage(pkg, config) {
 /** @param {GovernedPackage} pkg @param {RegistryConfig} config */
 export async function commitment(pkg, config) {
   validatePackage(pkg, config);
-  return saltedHash('ProofPass:v3:', pkg.salt, canonical(pkg.payload));
+  return saltedHash(`ProofPass:v${pkg.payload.schemaVersion}:`, pkg.salt, canonical(pkg.payload));
 }
 /** @param {import('../shared/types.js').Record} record @param {number} blockTimestamp */
 export function recordStatus(record, blockTimestamp, compromisedAfter = 0) {

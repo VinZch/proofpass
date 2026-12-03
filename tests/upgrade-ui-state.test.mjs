@@ -411,6 +411,7 @@ async function boot({ storage = memoryStorage(), overrides = {} } = {}) {
     },
     commitment: async () => HASH,
     verifyPackage: (...args) => behavior.verify(...args),
+    acceptHolderPresentation: (...args) => behavior.acceptHolderPresentation(...args),
     random32: () => OTHER_ID,
     hex: (bytes) => '0x' + Buffer.from(bytes).toString('hex'),
     is32: (value) => /^0x[0-9a-f]{64}$/.test(value) && value !== ZERO,
@@ -546,6 +547,38 @@ test('升级 UI：钱包事件使等待中的连接和角色查询失效', async
       assert.equal(last.args[1], null, 'proposal is read anonymously after a stale connection');
       assert.equal(ui.get('approve').disabled, true);
     });
+});
+
+test('升级 UI：验收出示过程中切换网络会拒绝迟到的报告', async () => {
+  const ui = await boot();
+  await ui.click('connect');
+  const credential = packageFixture();
+  Object.assign(credential.payload, { schemaVersion: 4, holderAddress: OTHER_ACCOUNT });
+  await ui.importPackage(credential);
+  const pending = deferred();
+  const started = deferred();
+  ui.behavior.acceptHolderPresentation = async (
+    _credential,
+    _proof,
+    _adapter,
+    _config,
+    options,
+  ) => {
+    started.resolve(options?.assertCurrent);
+    return pending.promise;
+  };
+  ui.get('holder-presentation-file').files = [{ size: 2, text: async () => '{}' }];
+  const accepting = ui.click('holder-accept');
+  const guard = await started.promise;
+  assert.doesNotThrow(guard);
+  ui.walletEvent('chainChanged');
+  assert.throws(guard, /网络已变化/);
+  pending.resolve({ ...verification(), holderPresentation: { state: '钱包控制已验证' } });
+  await accepting;
+  assert.equal(ui.get('report').disabled, true);
+  assert.equal(ui.get('holder-proof-status').textContent, '');
+  assert.doesNotMatch(ui.get('verdict').textContent, /钱包控制已验证/);
+  assert.match(ui.get('status').textContent, /网络已变化/);
 });
 
 test('升级 UI：钱包变化后迟到的机构、历史、提案响应不能重新显示', async (t) => {

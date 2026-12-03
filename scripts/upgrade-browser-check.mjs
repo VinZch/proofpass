@@ -4,6 +4,89 @@ import assert from 'node:assert/strict';
 import { launchChromium } from './browser-launcher.mjs';
 import { startDemo } from './upgrade-demo.mjs';
 import { fileURLToPath } from 'node:url';
+import { Wallet } from 'ethers';
+
+async function checkHolderPresentation(browser, verifier, origin, credential, holder) {
+  const file = (name, data) => ({
+    name,
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
+  async function download(page, button) {
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator(button).click(),
+    ]);
+    return JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
+  }
+  const context = await browser.newContext();
+  try {
+    await verifier.locator('#holder-proof > summary').click();
+    await verifier.fill('#holder-audience', 'TEST ONLY · 接收学校');
+    await verifier.fill('#holder-purpose', 'TEST ONLY · 技能核验');
+    const challenge = await download(verifier, '#holder-create-challenge');
+    assert.equal(challenge.holder, holder.address.toLowerCase());
+    const calls = [];
+    let signingWallet = Wallet.createRandom();
+    await context.exposeFunction('testHolderWallet', ({ method, params }) => {
+      calls.push(method);
+      if (method === 'eth_requestAccounts') return [holder.address];
+      if (method === 'eth_chainId') return '0x7a69';
+      assert.equal(method, 'eth_signTypedData_v4');
+      assert.equal(params[0], holder.address);
+      const { types, domain, message } = JSON.parse(params[1]);
+      delete types.EIP712Domain;
+      return signingWallet.signTypedData(domain, types, message);
+    });
+    await context.addInitScript(() => {
+      window.ethereum = { request: (payload) => window.testHolderWallet(payload) };
+    });
+    const presenter = await context.newPage();
+    await presenter.goto(origin + '/upgrade/');
+    await presenter.locator('#startup-panel').waitFor({ state: 'hidden' });
+    await presenter.locator('#import').setInputFiles(file('credential.json', credential));
+    await presenter.locator('#holder-proof > summary').click();
+    await presenter
+      .locator('#holder-challenge-file')
+      .setInputFiles(file('challenge.json', challenge));
+    let wrongSignatureDownloads = 0;
+    const countDownload = () => wrongSignatureDownloads++;
+    presenter.on('download', countDownload);
+    await presenter.locator('#holder-sign').click();
+    await presenter.locator('#status.error').filter({ hasText: '持有人钱包不匹配' }).waitFor();
+    assert.equal(wrongSignatureDownloads, 0);
+    presenter.off('download', countDownload);
+    signingWallet = holder;
+    const proof = await download(presenter, '#holder-sign');
+    assert.deepEqual(calls.slice(-3), [
+      'eth_requestAccounts',
+      'eth_chainId',
+      'eth_signTypedData_v4',
+    ]);
+    await verifier.locator('#holder-presentation-file').setInputFiles(file('proof.json', proof));
+    await verifier.locator('#holder-accept').click();
+    await verifier.getByText('持有人钱包控制已验证，挑战已使用。', { exact: true }).waitFor();
+    const report = await download(verifier, '#report');
+    assert.equal(report.holderPresentation.address, challenge.holder);
+    assert.equal(report.holder, '未验证');
+    assert.equal(report.school, '未审批');
+    await verifier.screenshot({
+      path: testOutputPath('upgrade-holder-presentation.png'),
+      fullPage: true,
+    });
+    const desktop = verifier.viewportSize();
+    await verifier.setViewportSize({ width: 390, height: 844 });
+    assert.ok(await verifier.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await verifier.locator('#holder-proof').screenshot({
+      path: testOutputPath('upgrade-holder-presentation-mobile.png'),
+    });
+    await verifier.setViewportSize(desktop);
+    await verifier.locator('#holder-accept').click();
+    await verifier.locator('#status.error').filter({ hasText: '挑战已使用' }).waitFor();
+  } finally {
+    await context.close();
+  }
+}
 
 export async function checkUpgradeBrowser(suppliedBrowser) {
   const demo = await startDemo(0);
@@ -61,7 +144,17 @@ export async function checkUpgradeBrowser(suppliedBrowser) {
       (await page.locator('#verdict').getAttribute('data-verdict')) === 'pass',
     );
     const first = await packageDownload();
+    const holder = Wallet.createRandom();
     await tab('credentials');
+    await page.fill('#title', 'TEST ONLY · 持有人钱包凭证');
+    await page.fill('#holder-address', holder.address);
+    await click('issue');
+    const bound = await packageDownload();
+    ok('新凭证保存签发方绑定的持有人钱包', bound.payload.schemaVersion === 4);
+    await checkHolderPresentation(browser, page, demo.origin, bound, holder);
+    ok('跨浏览器完成 EIP-712 出示，重放拒绝', true);
+    await tab('credentials');
+    await page.fill('#holder-address', '');
     await page.selectOption('#operation', 'correct');
     await page.fill('#old-id', first.payload.credentialId);
     await page.fill('#correction-reason', 'TEST ONLY 更正标题');
