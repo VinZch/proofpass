@@ -281,7 +281,13 @@ $('import').onchange = () => {
   const file = $('import').files[0];
   if (file) handleFile(file);
 };
-credentialDrop($('drop-package'), handleFile);
+const dropZone = $('drop-package');
+credentialDrop(dropZone, handleFile);
+dropZone.addEventListener('dragenter', () => dropZone.classList.add('is-dragging'));
+dropZone.addEventListener('dragleave', (event) => {
+  if (!dropZone.contains?.(event.relatedTarget)) dropZone.classList.remove('is-dragging');
+});
+dropZone.addEventListener('drop', () => dropZone.classList.remove('is-dragging'));
 $('open-link').onclick = () =>
   run($('open-link'), async () => {
     const value = requireSameWorkspace($('package-link').value.trim());
@@ -403,6 +409,28 @@ setInterval(() => {
   if (seconds <= 0) invalidate('查询结果已过期，点击“查询最新链上状态”重新核验。');
   else $('result-age').textContent = `结果将在 ${seconds} 秒后过期`;
 }, 1000);
+
+const themeButton = $('theme-toggle');
+function applyTheme(theme) {
+  const mode = theme === 'light' ? 'light' : 'dark';
+  if (document.documentElement) document.documentElement.dataset.theme = mode;
+  if (themeButton)
+    themeButton.setAttribute('aria-label', mode === 'light' ? '切换为暗夜主题' : '切换为晨光主题');
+}
+try {
+  applyTheme(localStorage.getItem('proofpass:theme'));
+} catch {
+  applyTheme('dark');
+}
+if (themeButton) {
+  themeButton.onclick = () => {
+    const next = document.documentElement?.dataset.theme === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    try {
+      localStorage.setItem('proofpass:theme', next);
+    } catch {}
+  };
+}
 
 updateControls();
 refreshDrafts();

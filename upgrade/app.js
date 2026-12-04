@@ -880,7 +880,13 @@ $('import').onchange = () => {
   const file = $('import').files[0];
   if (file) return handleFile(file);
 };
-credentialDrop($('drop-package'), handleFile);
+const dropBay = $('dropzone-bay') || $('drop-package');
+credentialDrop(dropBay, handleFile);
+dropBay.addEventListener('dragenter', () => dropBay.classList.add('is-dragging'));
+dropBay.addEventListener('dragleave', (event) => {
+  if (!dropBay.contains?.(event.relatedTarget)) dropBay.classList.remove('is-dragging');
+});
+dropBay.addEventListener('drop', () => dropBay.classList.remove('is-dragging'));
 $('open-link').onclick = () =>
   run(async () => {
     const value = requireSameWorkspace($('package-link').value.trim());
@@ -1134,15 +1140,28 @@ function updatePreview() {
       : '待填写';
 }
 for (const id of ['title', 'holder', 'expires']) $(id).addEventListener('input', updatePreview);
-const navigationQuery = matchMedia('(max-width:760px)');
-function orientNavigation() {
-  $('workspace').setAttribute(
-    'aria-orientation',
-    navigationQuery.matches ? 'horizontal' : 'vertical',
-  );
+$('workspace').setAttribute('aria-orientation', 'horizontal');
+const themeButton = $('theme-toggle');
+function applyTheme(theme) {
+  const mode = theme === 'light' ? 'light' : 'dark';
+  if (document.documentElement) document.documentElement.dataset.theme = mode;
+  if (themeButton)
+    themeButton.setAttribute('aria-label', mode === 'light' ? '切换为暗夜主题' : '切换为晨光主题');
 }
-navigationQuery.addEventListener('change', orientNavigation);
-orientNavigation();
+try {
+  applyTheme(localStorage.getItem('proofpass:theme'));
+} catch {
+  applyTheme('dark');
+}
+if (themeButton) {
+  themeButton.onclick = () => {
+    const next = document.documentElement?.dataset.theme === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    try {
+      localStorage.setItem('proofpass:theme', next);
+    } catch {}
+  };
+}
 updatePreview();
 $('expiry-zone').textContent = `（${Intl.DateTimeFormat().resolvedOptions().timeZone}）`;
 $('compromise-option').hidden = !adapter.atomicGovernance;

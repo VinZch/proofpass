@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>ProofPass · 凭证登记与查询</title>
+    <title>ProofPass · 基础版凭证核验与登记</title>
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; connect-src 'self' https://ethereum-sepolia.publicnode.com https://gateway.tenderly.co; img-src 'self' data:; style-src 'self'; object-src 'none'; base-uri 'none'"
@@ -12,153 +12,278 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <header>
-      <div class="header-inner">
-        <a class="brand" href="../ProofPass_跨校证书核验实验室.html"
-          >P <span>ProofPass / Chain</span></a
-        ><span class="badge">Sepolia 测试网 · 基础版</span>
-      </div>
-    </header>
-    <main id="page-content" tabindex="-1">
-      <section id="startup-panel" class="panel">
-        <h2 id="startup-title">正在准备工作台</h2>
-        <p id="startup-message" role="status">正在加载工作台…</p>
-        <button type="button" id="startup-retry" hidden>重新加载</button>
-      </section>
-      <section class="hero">
-        <div>
-          <h1>核验凭证</h1>
-          <p>导入凭证后即可查询最新链上状态。</p>
+    <div class="page-shell">
+      <header class="command-bar">
+        <a class="brand" href="../ProofPass_跨校证书核验实验室.html">
+          <span class="brand-crest" aria-hidden="true">
+            <svg
+              class="brand-symbol"
+              viewBox="0 0 28 28"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.65"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M14 2.5 23.5 6.8v7.4c0 5.4-3.7 9.6-9.5 11.3C8.2 23.8 4.5 19.6 4.5 14.2V6.8L14 2.5Z"
+              />
+              <path d="m10 14.2 2.8 2.8 5.4-5.8" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>ProofPass</strong>
+            <small>CHAIN BASE · SEPOLIA</small>
+          </span>
+        </a>
+
+        <div class="command-actions">
+          <span class="badge">Sepolia 测试网 · 基础版</span>
+          <a class="upgrade-pill" href="../upgrade/">升级工作台 ↗</a>
+          <button
+            id="theme-toggle"
+            class="icon-btn"
+            type="button"
+            aria-label="切换明暗主题"
+            title="切换明暗主题"
+          >
+            <svg
+              class="icon icon-sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+              />
+            </svg>
+            <svg
+              class="icon icon-moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+            </svg>
+          </button>
         </div>
-        <aside>
-          <strong id="deployment">正在读取部署配置</strong>
-          <p>连接 Sepolia 测试钱包办理登记；导入凭证即可查询，无需连接钱包。</p>
-          <a href="../ProofPass_跨校证书核验实验室.html">← 返回首页</a>
-        </aside>
-      </section>
-      <aside class="rehearsal-link">
-        <div>
-          <strong>需要更正凭证或管理机构？</strong>
-          <p>升级工作台支持双人治理、密钥轮换与证书更正，已部署 Sepolia。</p>
-        </div>
-        <a href="../upgrade/">打开升级工作台 →</a>
-      </aside>
-      <section class="context">
-        <div>
-          <small>网络 / 合约</small>
-          <p id="network"></p>
-          <button id="copy-network" class="secondary" type="button">复制地址</button>
-        </div>
-        <div>
-          <small>账户 / 角色</small>
-          <p id="account">未连接 · 可导入查询</p>
-        </div>
-        <button id="connect">连接测试网钱包</button>
-      </section>
-      <div id="notice" role="status" aria-live="polite">正在准备凭证工作台…</div>
-      <section id="drafts" class="drafts panel" aria-label="本机保存的凭证" hidden></section>
-      <div class="columns">
-        <section class="panel" id="verify-panel">
-          <h2>查询凭证</h2>
-          <p>导入凭证包，查看有效期、内容匹配和撤销状态。</p>
-          <label class="file" id="drop-package"
-            >拖入或选择凭证文件<input id="import" type="file" accept=".json,application/json"
-          /></label>
-          <details>
-            <summary>通过分享链接导入</summary>
-            <label
-              >核验链接<input id="package-link" type="url" placeholder="粘贴分享的核验链接"
-            /></label>
-            <button id="open-link" class="secondary" type="button">打开链接</button>
-          </details>
-          <div id="packageInfo">尚未导入或创建凭证</div>
-          <div class="actions">
-            <button id="verify">查询最新链上状态</button
-            ><button id="export" class="secondary">导出凭证包</button
-            ><button id="share" class="secondary">分享核验链接</button>
+      </header>
+
+      <main id="page-content" tabindex="-1">
+        <section id="startup-panel" class="panel startup-banner">
+          <h2 id="startup-title">正在准备工作台</h2>
+          <p id="startup-message" role="status">正在加载工作台…</p>
+          <button type="button" id="startup-retry" hidden>重新加载</button>
+        </section>
+
+        <section class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow">PROOFPASS / BASE REGISTRY · DUAL-RPC VERIFY</span>
+            <h1>核验凭证</h1>
+            <p>导入离线凭证包或分享链接，直接在 Sepolia 规范区块核对内容完整性与撤销状态。</p>
           </div>
-          <div id="result" role="status">尚未核验</div>
-          <p id="result-age"></p>
-          <details>
-            <summary>仅查询凭证编号</summary>
-            <label>签发方地址<input id="lookup-issuer" placeholder="0x…" /></label>
-            <label>凭证编号<input id="lookup-id" placeholder="0x…" /></label>
-            <button id="lookup">查询登记记录</button>
-            <div id="lookup-result" role="status"></div>
-          </details>
-          <button id="report" class="secondary">导出核验报告</button>
+          <aside class="hero-card">
+            <div class="passport-foil" aria-hidden="true"></div>
+            <strong id="deployment">正在读取部署配置</strong>
+            <p>连接 Sepolia 测试钱包办理登记；导入凭证即可只读查询，无需连接钱包。</p>
+            <div class="hero-links">
+              <a href="../ProofPass_跨校证书核验实验室.html">← 返回离线实验室</a>
+            </div>
+          </aside>
         </section>
-        <section class="panel" id="write-panel" hidden>
-          <h2>登记一份凭证</h2>
-          <p>仅填写虚构测试信息。</p>
-          <form id="issueForm" hidden>
-            <label
-              >证书名称<input
-                id="title"
-                required
-                maxlength="200"
-                placeholder="TEST ONLY · 高校创新设计挑战赛"
-            /></label>
-            <div class="row">
-              <label
-                >类别<select id="category">
-                  <option>竞赛获奖</option>
-                  <option>技能证书</option>
-                </select></label
-              ><label
-                >等级<select id="level">
-                  <option>省级一等奖</option>
-                  <option>高级</option>
-                  <option>校级参与奖</option>
-                </select></label
-              >
+
+        <aside class="rehearsal-link">
+          <div>
+            <strong>需要原子更正凭证、双人治理或 v4 持有人出示？</strong>
+            <p>升级工作台支持 2-of-3 多签治理、密钥轮换与 EIP-712 持有人出示，已部署 Sepolia。</p>
+          </div>
+          <a href="../upgrade/">打开升级工作台 →</a>
+        </aside>
+
+        <section class="context">
+          <div class="context-item">
+            <small>网络 / 合约</small>
+            <div class="context-inline">
+              <p id="network"></p>
+              <button id="copy-network" class="secondary compact-btn" type="button">
+                复制地址
+              </button>
             </div>
-            <div class="row">
-              <label
-                >持有人虚构代号<input
-                  id="holder"
-                  required
-                  placeholder="学生甲"
-                  maxlength="200" /></label
-              ><label
-                >有效至 <small id="timezone"></small><input id="expiry" type="date" required
-              /></label>
-            </div>
-            <button id="example" class="secondary" type="button">填入示例</button>
-            <button id="issue" type="submit">登记到测试网</button>
-          </form>
-          <p class="hint">登记成功后请保存凭证包，后续查询需要使用。</p>
-          <details id="admin-panel" hidden>
-            <summary>管理签发权限</summary>
-            <label>机构测试钱包地址<input id="issuerAddress" placeholder="0x…" /></label>
-            <div class="row">
-              <button id="enable">授权签发</button
-              ><button class="secondary" id="disable">停用签发地址</button>
-            </div>
-            <p>停用后，该地址不能签发或撤销，历史记录仍保留。</p>
-          </details>
-          <details id="revoke-panel" hidden>
-            <summary>撤销凭证</summary>
-            <p>请先在核验区导入原签发方制作的凭证。</p>
-            <button id="revoke" class="danger">原签发方撤销</button>
-          </details>
+          </div>
+          <div class="context-item">
+            <small>账户 / 角色</small>
+            <p id="account">未连接 · 可导入查询</p>
+          </div>
+          <button id="connect" class="primary">连接测试网钱包</button>
         </section>
-      </div>
-      <section class="panel evidence">
-        <div>
-          <h2>交易记录</h2>
-          <p>按交易哈希查询执行结果。</p>
+
+        <div class="status-bar">
+          <span class="status-beacon" aria-hidden="true"></span>
+          <div id="notice" role="status" aria-live="polite">正在准备凭证工作台…</div>
         </div>
-        <div id="transaction-state" role="status"></div>
-        <details>
-          <summary>技术详情</summary>
-          <button id="copy-transactions" type="button" class="secondary">复制 JSON</button>
-          <pre id="transactions" aria-live="polite">尚无交易</pre>
-        </details>
-        <label>已有交易哈希<input id="receiptHash" placeholder="0x…" /></label
-        ><button id="receipt" class="secondary">查询交易</button>
-      </section>
-    </main>
+
+        <section id="drafts" class="drafts panel" aria-label="本机保存的凭证" hidden></section>
+
+        <div class="columns">
+          <section class="panel passport-panel" id="verify-panel">
+            <div class="passport-foil" aria-hidden="true"></div>
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">VERIFIABLE CREDENTIAL PASSPORT</span>
+                <h2>查询凭证</h2>
+              </div>
+              <p>导入凭证包，核验有效期、内容哈希匹配和链上撤销状态。</p>
+            </div>
+
+            <label class="file dropzone" id="drop-package">
+              <span class="dropzone-title">拖入或选择凭证文件（JSON）</span>
+              <input id="import" type="file" accept=".json,application/json" />
+            </label>
+
+            <details class="sub-disclosure">
+              <summary>通过分享链接导入</summary>
+              <div class="sub-disclosure-body">
+                <label>
+                  核验链接
+                  <input id="package-link" type="url" placeholder="粘贴分享的核验链接" />
+                </label>
+                <button id="open-link" class="secondary" type="button">打开链接</button>
+              </div>
+            </details>
+
+            <div id="packageInfo" class="dossier">尚未导入或创建凭证</div>
+
+            <div class="actions">
+              <button id="verify" class="primary">查询最新链上状态</button>
+              <button id="export" class="secondary">导出凭证包</button>
+              <button id="share" class="secondary">分享核验链接</button>
+            </div>
+
+            <div id="result" role="status">尚未核验</div>
+
+            <div class="result-footer">
+              <p id="result-age"></p>
+              <button id="report" class="secondary">导出核验报告</button>
+            </div>
+
+            <details class="sub-disclosure">
+              <summary>仅查询凭证编号</summary>
+              <div class="sub-disclosure-body">
+                <label>签发方地址<input id="lookup-issuer" placeholder="0x…" /></label>
+                <label>凭证编号<input id="lookup-id" placeholder="0x…" /></label>
+                <button id="lookup" class="primary">查询登记记录</button>
+                <div id="lookup-result" role="status"></div>
+              </div>
+            </details>
+          </section>
+
+          <section class="panel" id="write-panel" hidden>
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">ISSUER CONSOLE</span>
+                <h2>登记一份凭证</h2>
+              </div>
+              <p>仅填写虚构测试信息，确认前自动保存含盐草稿。</p>
+            </div>
+
+            <form id="issueForm" hidden>
+              <label>
+                证书名称
+                <input
+                  id="title"
+                  required
+                  maxlength="200"
+                  placeholder="TEST ONLY · 高校创新设计挑战赛"
+                />
+              </label>
+              <div class="row">
+                <label>
+                  类别
+                  <select id="category">
+                    <option>竞赛获奖</option>
+                    <option>技能证书</option>
+                  </select>
+                </label>
+                <label>
+                  等级
+                  <select id="level">
+                    <option>省级一等奖</option>
+                    <option>高级</option>
+                    <option>校级参与奖</option>
+                  </select>
+                </label>
+              </div>
+              <div class="row">
+                <label>
+                  持有人虚构代号
+                  <input id="holder" required placeholder="学生甲" maxlength="200" />
+                </label>
+                <label>
+                  有效至 <small id="timezone"></small>
+                  <input id="expiry" type="date" required />
+                </label>
+              </div>
+              <div class="actions">
+                <button id="example" class="secondary" type="button">填入示例</button>
+                <button id="issue" class="primary" type="submit">登记到测试网</button>
+              </div>
+            </form>
+            <p class="hint">登记成功后请保存凭证包，后续查询需要使用。</p>
+
+            <details id="admin-panel" class="sub-disclosure" hidden>
+              <summary>管理签发权限</summary>
+              <div class="sub-disclosure-body">
+                <label>机构测试钱包地址<input id="issuerAddress" placeholder="0x…" /></label>
+                <div class="row">
+                  <button id="enable" class="primary">授权签发</button>
+                  <button class="secondary" id="disable">停用签发地址</button>
+                </div>
+                <p class="hint">停用后，该地址不能签发或撤销，历史记录仍保留。</p>
+              </div>
+            </details>
+
+            <details id="revoke-panel" class="sub-disclosure" hidden>
+              <summary>撤销凭证</summary>
+              <div class="sub-disclosure-body">
+                <p class="hint">请先在核验区导入原签发方制作的凭证。</p>
+                <button id="revoke" class="danger">原签发方撤销</button>
+              </div>
+            </details>
+          </section>
+        </div>
+
+        <section class="panel evidence">
+          <div class="panel-head">
+            <div>
+              <span class="panel-kicker">ON-CHAIN RECEIPT TELEMETRY</span>
+              <h2>交易记录</h2>
+            </div>
+            <p>按交易哈希查询规范区块中的执行回执与最终性。</p>
+          </div>
+          <div id="transaction-state" role="status"></div>
+          <div class="receipt-query">
+            <label>已有交易哈希<input id="receiptHash" placeholder="0x…" /></label>
+            <button id="receipt" class="secondary">查询交易</button>
+          </div>
+          <details class="sub-disclosure">
+            <summary>技术详情 · JSON</summary>
+            <div class="sub-disclosure-body">
+              <button id="copy-transactions" type="button" class="secondary">复制 JSON</button>
+              <pre id="transactions" aria-live="polite">尚无交易</pre>
+            </div>
+          </details>
+        </section>
+      </main>
+    </div>
     <script src="../upgrade/bootstrap.js" data-app="chain"></script>
   </body>
 </html>

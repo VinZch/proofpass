@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>ProofPass · 凭证工作台</title>
+    <title>ProofPass · 数字凭证工作台</title>
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; connect-src 'self' https://ethereum-sepolia.publicnode.com https://gateway.tenderly.co; img-src 'self' data:; style-src 'self'; object-src 'none'; base-uri 'none'"
@@ -14,166 +14,273 @@
   <body>
     <a class="skip-link" href="#page-content">跳到当前工作区</a>
     <div class="app-shell">
-      <aside class="sidebar">
-        <a class="brand" href="../ProofPass_跨校证书核验实验室.html"
-          ><svg
-            class="brand-symbol"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M6 3h8l4 4v14H6Z" />
-            <path d="M14 3v5h4m-9 6 2 2 4-5" /></svg
-          ><span>ProofPass<small>数字凭证工作台</small></span></a
-        >
-        <div class="sidebar-label">工作空间</div>
-        <nav id="workspace" role="tablist" aria-orientation="vertical" aria-label="工作空间">
-          <button
-            data-tab="history"
-            class="selected"
-            aria-selected="true"
-            id="tab-history"
-            role="tab"
-            aria-controls="history"
-            tabindex="0"
-          >
-            核验凭证
-          </button>
-          <button
-            data-tab="credentials"
-            aria-selected="false"
-            id="tab-credentials"
-            role="tab"
-            aria-controls="credentials"
-            tabindex="-1"
-          >
-            <svg
-              class="icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z" />
-              <path d="M14 3v6h6M8 13h8M8 17h5" /></svg
-            ><span>签发与更正</span></button
-          ><button
-            data-tab="governance"
-            aria-selected="false"
-            id="tab-governance"
-            role="tab"
-            aria-controls="governance"
-            tabindex="-1"
-          >
-            <svg
-              class="icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="8" cy="9" r="4" />
-              <path d="m11 12 8 8 2-2-2-2 2-2-2-2-2 2" /></svg
-            ><span>机构管理</span></button
-          ><button
-            data-tab="evidence"
-            aria-selected="false"
-            id="tab-evidence"
-            role="tab"
-            aria-controls="evidence"
-            tabindex="-1"
-          >
-            <svg
-              class="icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="4" width="18" height="16" rx="2" />
-              <path d="m3 15 5-5 6 6 3-3 4 4" />
-              <circle cx="16" cy="8" r="1" /></svg
-            ><span>网络信息</span>
-          </button>
-        </nav>
-        <div class="sidebar-bottom">
-          <a href="../chain/"
-            >基础版 Sepolia
-            <svg
-              class="icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M7 17 17 7M7 7h10v10" /></svg
-          ></a>
-        </div>
-      </aside>
       <div class="workspace-shell">
-        <header class="workspace-header">
-          <div class="breadcrumb">ProofPass <span>/</span> <b id="page-title">核验凭证</b></div>
-          <div class="environment">
-            <span class="environment-dot" aria-hidden="true"></span
-            ><strong id="network">正在加载网络信息</strong>
+        <header class="command-bar" aria-label="顶部导航栏">
+          <a class="brand" href="../ProofPass_跨校证书核验实验室.html">
+            <span class="brand-crest" aria-hidden="true">
+              <svg
+                class="brand-symbol"
+                viewBox="0 0 28 28"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.65"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M14 2.5 23.5 6.8v7.4c0 5.4-3.7 9.6-9.5 11.3C8.2 23.8 4.5 19.6 4.5 14.2V6.8L14 2.5Z"
+                />
+                <path d="m10 14.2 2.8 2.8 5.4-5.8" />
+              </svg>
+            </span>
+            <span class="brand-text">
+              <strong>ProofPass</strong>
+              <small>数字凭证护照</small>
+            </span>
+          </a>
+
+          <nav
+            id="workspace"
+            class="dock-nav"
+            role="tablist"
+            aria-orientation="horizontal"
+            aria-label="工作空间"
+          >
+            <button
+              data-tab="history"
+              class="selected"
+              aria-selected="true"
+              id="tab-history"
+              role="tab"
+              aria-controls="history"
+              tabindex="0"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3 5 6v6c0 4.6 3 7.8 7 9 4-1.2 7-4.4 7-9V6l-7-3Z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <span>核验凭证</span>
+            </button>
+            <button
+              data-tab="credentials"
+              aria-selected="false"
+              id="tab-credentials"
+              role="tab"
+              aria-controls="credentials"
+              tabindex="-1"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z" />
+                <path d="M14 3v6h6M8 13h8M8 17h5" />
+              </svg>
+              <span>签发与更正</span>
+            </button>
+            <button
+              data-tab="governance"
+              aria-selected="false"
+              id="tab-governance"
+              role="tab"
+              aria-controls="governance"
+              tabindex="-1"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="8" cy="9" r="4" />
+                <path d="m11 12 8 8 2-2-2-2 2-2-2-2-2 2" />
+              </svg>
+              <span>机构管理</span>
+            </button>
+            <button
+              data-tab="evidence"
+              aria-selected="false"
+              id="tab-evidence"
+              role="tab"
+              aria-controls="evidence"
+              tabindex="-1"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+              </svg>
+              <span>网络信息</span>
+            </button>
+          </nav>
+
+          <div class="command-actions">
+            <div class="environment" title="链上只读节点状态">
+              <span class="environment-dot" aria-hidden="true"></span>
+              <strong id="network">正在加载网络信息</strong>
+            </div>
+            <button
+              id="theme-toggle"
+              class="icon-btn"
+              type="button"
+              aria-label="切换明暗主题"
+              title="切换明暗主题"
+            >
+              <svg
+                class="icon icon-sun"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+                />
+              </svg>
+              <svg
+                class="icon icon-moon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+              </svg>
+            </button>
+            <div class="sidebar-bottom">
+              <a href="../chain/" class="base-link">
+                <span>基础版</span>
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M7 17 17 7M7 7h10v10" />
+                </svg>
+              </a>
+            </div>
           </div>
         </header>
+
         <main id="page-content" tabindex="-1">
-          <section id="startup-panel" class="notice" aria-labelledby="startup-title">
+          <section id="startup-panel" class="notice startup-banner" aria-labelledby="startup-title">
             <h2 id="startup-title">正在准备工作台</h2>
             <p id="startup-message" role="status">正在加载工作台…</p>
             <div class="actions">
-              <button id="startup-retry" type="button" hidden>重新加载</button
-              ><a id="startup-local" href="http://127.0.0.1:8080/upgrade/" hidden>打开本机工作台</a
-              ><a id="startup-evidence" href="#evidence">查看网络信息</a>
+              <button id="startup-retry" type="button" hidden>重新加载</button>
+              <a id="startup-local" href="http://127.0.0.1:8080/upgrade/" hidden>打开本机工作台</a>
+              <a id="startup-evidence" href="#evidence">查看网络信息</a>
             </div>
             <p id="startup-help" hidden>
               本机服务未启动时，请在项目目录运行 <code>npm run serve</code> 后重试。
             </p>
           </section>
-          <noscript
-            ><div class="notice">
+
+          <noscript>
+            <div class="notice">
               请启用 JavaScript 后重新加载，以连接钱包和查询凭证。也可先查看<a
                 href="../ProofPass_跨校证书核验实验室.html#demo-evidence"
                 >网络信息</a
               >。
-            </div></noscript
-          >
-          <div class="intro">
-            <div>
-              <h1>凭证核验工作台</h1>
-              <p>导入凭证文件或分享链接，即可查询链上状态。</p>
             </div>
-          </div>
+          </noscript>
+
+          <section class="intro" aria-label="当前工作区概览">
+            <div class="intro-copy">
+              <div class="intro-telemetry">
+                <span class="breadcrumb"
+                  >PROOFPASS <span>/</span> <b id="page-title">核验凭证</b></span
+                >
+                <span class="protocol-label">EIP-712 · SEPOLIA V3/V4</span>
+              </div>
+              <h1>凭证核验工作台</h1>
+              <p>导入数字凭证包或分享链接，直接在链上规范区块完成密码学真伪核验。</p>
+            </div>
+            <div class="hero-medallion" aria-hidden="true">
+              <svg viewBox="0 0 140 140" fill="none">
+                <circle cx="70" cy="70" r="62" class="ring-outer" />
+                <circle cx="70" cy="70" r="48" class="ring-mid" />
+                <circle cx="70" cy="70" r="32" class="ring-inner" />
+                <path
+                  d="M70 43 92 52.5v17c0 13.5-9.2 23.4-22 27.5-12.8-4.1-22-14-22-27.5v-17L70 43Z"
+                  class="crest-outline"
+                />
+                <path d="m61 70 6 6 13-13.5" class="crest-check" />
+              </svg>
+            </div>
+          </section>
+
           <div id="setup" class="notice" hidden>
             尚未配置合约。可在项目目录运行 <code>npm run upgrade:demo</code>，然后<a
               href="http://127.0.0.1:8081/upgrade/"
               >打开本机工作台 →</a
             >。此入口使用本地测试网络。
           </div>
-          <details class="connection-wrap" id="operation-context">
-            <summary>签发与治理账户</summary>
+
+          <details class="connection-wrap panel-disclosure" id="operation-context">
+            <summary>
+              <span class="disclosure-title">
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.65"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="6" width="18" height="13" rx="3" />
+                  <path d="M16 12.5h5M3 10h18" />
+                </svg>
+                <span>签发与治理账户</span>
+              </span>
+              <span class="disclosure-meta">仅签发、更正或机构治理时需要连接钱包</span>
+            </summary>
             <section class="connection" aria-label="账户与机构">
               <div class="account-context">
-                <label for="account">当前操作账户</label
-                ><select id="account" aria-describedby="role" hidden></select
-                ><button id="connect" class="primary">连接钱包</button>
+                <label for="account">当前操作账户</label>
+                <select id="account" aria-describedby="role" hidden></select>
+                <button id="connect" class="primary">连接钱包</button>
                 <details class="account-details">
                   <summary>账户详情</summary>
                   <p id="role">未连接</p>
@@ -182,10 +289,11 @@
               <div class="grow">
                 <details class="institution-details">
                   <summary>
-                    <span
-                      ><span class="context-caption">当前机构</span
-                      ><strong id="institution-name">未选择机构</strong></span
-                    ><span class="context-change">选择机构</span>
+                    <span>
+                      <span class="context-caption">当前机构</span>
+                      <strong id="institution-name">未选择机构</strong>
+                    </span>
+                    <span class="context-change">选择 / 切换机构</span>
                   </summary>
                   <label for="institution">机构编号</label>
                   <div class="institution-control">
@@ -194,48 +302,278 @@
                       list="orgs"
                       placeholder="输入机构编号（0x 开头）"
                       aria-describedby="org-state"
-                    /><button id="refresh">查询机构</button>
+                    />
+                    <button id="refresh">查询机构</button>
                   </div>
                   <datalist id="orgs"></datalist>
-                  <details>
+                  <details class="addressbook-drawer">
                     <summary>机构通讯录</summary>
-                    <label for="org-alias">机构别名</label><input id="org-alias" maxlength="80" />
-                    <button type="button" id="save-org">保存当前机构</button>
-                    <button type="button" id="export-orgs">导出通讯录</button>
-                    <label for="import-orgs">导入通讯录</label
-                    ><input id="import-orgs" type="file" accept=".json,application/json" />
+                    <label for="org-alias">机构别名</label>
+                    <input id="org-alias" maxlength="80" placeholder="例如：A 校教务处" />
+                    <div class="actions">
+                      <button type="button" id="save-org">保存当前机构</button>
+                      <button type="button" id="export-orgs">导出通讯录</button>
+                    </div>
+                    <label for="import-orgs">导入通讯录</label>
+                    <input id="import-orgs" type="file" accept=".json,application/json" />
                   </details>
                   <p id="org-state">输入机构编号，查看签发钱包和机构状态。</p>
                 </details>
               </div>
             </section>
           </details>
+
           <div class="status-line">
-            <svg
-              class="icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 8h.01M12 11v5" />
-            </svg>
+            <span class="status-beacon" aria-hidden="true"></span>
             <div class="status" id="status" role="status" aria-live="polite">正在准备工作台…</div>
             <span id="working" hidden>正在处理</span>
           </div>
+
           <section id="drafts" class="notice drafts" aria-label="本机保存的凭证" hidden></section>
-          <section id="transaction-panel" class="notice" hidden aria-label="交易状态">
-            <p id="transaction-status" role="status"></p>
-            <code id="transaction-hash"></code>
-            <div class="actions">
-              <a id="transaction-link" target="_blank" rel="noopener">在区块浏览器查看</a
-              ><button id="check-transaction" type="button">重新查询交易</button>
+
+          <section id="transaction-panel" class="notice tx-banner" hidden aria-label="交易状态">
+            <div class="tx-body">
+              <p id="transaction-status" role="status"></p>
+              <code id="transaction-hash"></code>
+            </div>
+            <div class="actions tx-actions">
+              <a id="transaction-link" class="tx-link" target="_blank" rel="noopener"
+                >在区块浏览器查看 ↗</a
+              >
+              <button id="check-transaction" type="button">重新查询交易</button>
             </div>
           </section>
+
+          <!-- TAB 1 (DEFAULT): VERIFY CREDENTIAL PASSPORT -->
+          <section
+            id="history"
+            class="panel"
+            role="tabpanel"
+            aria-labelledby="tab-history"
+            tabindex="0"
+          >
+            <div class="verify-stage">
+              <article class="scanner-card">
+                <div class="article-heading">
+                  <span class="heading-icon" aria-hidden="true">
+                    <svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"
+                      />
+                      <path d="M7 12h10" />
+                    </svg>
+                  </span>
+                  <div>
+                    <h2>导入凭证</h2>
+                    <p>支持 v3 / v4 凭证文件及分享链接，全程只读查询。</p>
+                  </div>
+                </div>
+
+                <div class="dropzone" id="dropzone-bay">
+                  <span class="scan-beam" aria-hidden="true"></span>
+                  <div class="dropzone-emblem" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M12 3 5 6v6c0 4.6 3 7.8 7 9 4-1.2 7-4.4 7-9V6l-7-3Z" />
+                      <path d="M12 8v6m-3-3 3-3 3 3" />
+                    </svg>
+                  </div>
+                  <label for="import" id="drop-package">拖入或选择凭证文件（JSON，≤100 KB）</label>
+                  <input id="import" type="file" accept=".json,application/json" />
+                </div>
+
+                <details class="sub-disclosure">
+                  <summary>通过分享链接导入</summary>
+                  <div class="sub-disclosure-body">
+                    <label for="package-link">核验链接</label>
+                    <div class="inline-action">
+                      <input
+                        id="package-link"
+                        type="url"
+                        placeholder="粘贴分享的核验链接 (#pkg=…)"
+                      />
+                      <button id="open-link" type="button">打开链接</button>
+                    </div>
+                  </div>
+                </details>
+
+                <div class="verify-action-deck">
+                  <button id="verify" class="primary verify-primary" disabled>查询凭证状态</button>
+                  <div class="actions verify-secondary-actions">
+                    <button id="download" disabled>下载凭证文件</button>
+                    <button id="share" disabled>分享核验链接</button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="passport-card" aria-label="凭证护照与核验印章">
+                <div class="passport-foil" aria-hidden="true"></div>
+                <header class="passport-header">
+                  <div>
+                    <span class="passport-kicker">VERIFIABLE CREDENTIAL PASSPORT</span>
+                    <h3>数字凭证档案</h3>
+                  </div>
+                  <div class="passport-seal-emblem" aria-hidden="true">
+                    <svg viewBox="0 0 40 40" fill="none">
+                      <circle
+                        cx="20"
+                        cy="20"
+                        r="18"
+                        stroke="currentColor"
+                        stroke-dasharray="2.5 2.5"
+                        opacity="0.55"
+                      />
+                      <circle cx="20" cy="20" r="12" stroke="currentColor" opacity="0.8" />
+                      <path
+                        d="m15.5 20 3 3 6-6.5"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </div>
+                </header>
+
+                <div id="package-info" class="record empty">尚未导入凭证</div>
+
+                <div id="verdict" class="verdict" role="status">签发或导入凭证后即可核验。</div>
+
+                <div class="verdict-footer">
+                  <p id="result-age"></p>
+                  <button id="report" disabled>下载查询结果</button>
+                </div>
+              </article>
+            </div>
+
+            <details id="holder-proof" class="panel-disclosure" hidden>
+              <summary>
+                <span class="disclosure-title">
+                  <svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.65"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                    <circle cx="12" cy="11" r="2.5" />
+                  </svg>
+                  <span>持有人钱包出示</span>
+                </span>
+                <span class="disclosure-meta">v4 一次性挑战 · 防重放三方握手</span>
+              </summary>
+              <article class="presentation-panel">
+                <p class="hint presentation-lead">
+                  核验方在同一浏览器生成挑战并验收。签名只证明对已绑定钱包的控制，身份与学校审批仍需独立核对。
+                </p>
+                <div class="presentation-steps">
+                  <section class="step-card">
+                    <div class="step-head">
+                      <span class="step-badge">01</span>
+                      <span class="role-pill role-verifier">核验方</span>
+                    </div>
+                    <h3>核验方生成挑战</h3>
+                    <label for="holder-audience">接收学校</label>
+                    <input id="holder-audience" maxlength="120" placeholder="例如：B 校教务处" />
+                    <label for="holder-purpose">核验用途</label>
+                    <input id="holder-purpose" maxlength="120" placeholder="例如：交换生学分认定" />
+                    <button id="holder-create-challenge" type="button" class="primary">
+                      生成并下载挑战
+                    </button>
+                  </section>
+                  <section class="step-card">
+                    <div class="step-head">
+                      <span class="step-badge">02</span>
+                      <span class="role-pill role-holder">持有人</span>
+                    </div>
+                    <h3>持有人签名</h3>
+                    <label for="holder-challenge-file">核验方发来的挑战文件</label>
+                    <input id="holder-challenge-file" type="file" accept=".json,application/json" />
+                    <button id="holder-sign" type="button">用绑定钱包签名并下载</button>
+                  </section>
+                  <section class="step-card">
+                    <div class="step-head">
+                      <span class="step-badge">03</span>
+                      <span class="role-pill role-verifier">核验方</span>
+                    </div>
+                    <h3>核验方验收出示</h3>
+                    <label for="holder-presentation-file">持有人签名后的出示文件</label>
+                    <input
+                      id="holder-presentation-file"
+                      type="file"
+                      accept=".json,application/json"
+                    />
+                    <button id="holder-accept" type="button" class="primary">核验并使用挑战</button>
+                  </section>
+                </div>
+                <p id="holder-proof-status" class="presentation-status" role="status"></p>
+              </article>
+            </details>
+
+            <details id="record-lookup" class="panel-disclosure">
+              <summary>
+                <span class="disclosure-title">
+                  <svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.65"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
+                  <span>仅查询凭证编号与版本</span>
+                </span>
+                <span class="disclosure-meta">链上双向版本追溯</span>
+              </summary>
+              <article class="lookup-panel">
+                <div class="lookup-fields">
+                  <div>
+                    <label for="lookup-institution">机构编号</label>
+                    <input
+                      id="lookup-institution"
+                      list="orgs"
+                      placeholder="与当前机构相同时可留空"
+                    />
+                  </div>
+                  <div>
+                    <label for="history-id">凭证编号</label>
+                    <input id="history-id" placeholder="粘贴凭证编号（0x 开头）" />
+                  </div>
+                </div>
+                <div class="actions">
+                  <button id="query" class="primary">查询记录</button>
+                  <button id="previous" disabled>← 上一版</button>
+                  <button id="next" disabled>下一版 →</button>
+                </div>
+                <div id="history-result" class="record" role="status">输入编号后开始查询。</div>
+              </article>
+            </details>
+          </section>
+
+          <!-- TAB 2: ISSUE & CORRECT CREDENTIALS -->
           <section
             id="credentials"
             class="panel"
@@ -246,96 +584,103 @@
           >
             <div class="section-heading">
               <h2>签发与更正</h2>
-              <p>更正后，旧凭证将由新版本替代。</p>
+              <p>实时预览护照样式，确认前自动保存含盐草稿；更正后旧凭证将由新版本原子替代。</p>
             </div>
             <div class="grid issue-grid">
               <article id="issuer-controls">
                 <div class="article-heading">
-                  <svg
-                    class="icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z" />
-                    <path d="M14 3v6h6M8 13h8M8 17h5" />
-                  </svg>
+                  <span class="heading-icon" aria-hidden="true">
+                    <svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z" />
+                      <path d="M14 3v6h6M8 13h8M8 17h5" />
+                    </svg>
+                  </span>
                   <h3>登记凭证</h3>
                 </div>
-                <label for="operation">操作类型</label
-                ><select id="operation">
+                <label for="operation">操作类型</label>
+                <select id="operation">
                   <option value="issue">首次签发</option>
                   <option value="correct">更正已有凭证</option>
                 </select>
                 <div id="correction-fields" hidden>
-                  <label for="old-id">原凭证编号</label
-                  ><input id="old-id" placeholder="粘贴原凭证编号（0x 开头）" /><label
-                    for="correction-reason"
-                    >更正原因</label
-                  ><input
+                  <label for="old-id">原凭证编号</label>
+                  <input id="old-id" placeholder="粘贴原凭证编号（0x 开头）" />
+                  <label for="correction-reason">更正原因</label>
+                  <input
                     id="correction-reason"
                     maxlength="300"
                     placeholder="例如：证书名称录入有误"
                   />
                 </div>
-                <label for="title">证书标题</label
-                ><input id="title" value="" placeholder="填写证书标题" maxlength="200" /><label
-                  for="holder"
-                  >持有人代号</label
-                ><input id="holder" value="" placeholder="填写持有人代号" maxlength="200" />
+                <label for="title">证书标题</label>
+                <input id="title" value="" placeholder="填写证书标题" maxlength="200" />
+                <label for="holder">持有人代号</label>
+                <input id="holder" value="" placeholder="填写持有人代号" maxlength="200" />
                 <label for="holder-address">持有人钱包地址（可选）</label>
                 <input
                   id="holder-address"
                   maxlength="42"
-                  placeholder="0x 开头的完整地址"
+                  placeholder="0x 开头的完整地址（填写后升级为 v4 出示凭证）"
                   spellcheck="false"
                   aria-describedby="holder-address-help"
                 />
                 <p id="holder-address-help" class="hint">
                   仅填写已通过线下流程核对的地址。地址随凭证文件分享。
                 </p>
-                <label for="expires">有效期至 <small id="expiry-zone"></small></label
-                ><input id="expires" type="datetime-local" />
-                <details class="draft-card">
-                  <summary>预览凭证草稿</summary>
-                  <div class="draft-top">
-                    <span>凭证草稿</span><span class="draft-tag">表单预览</span>
-                  </div>
-                  <h3 id="preview-title">待填写证书标题</h3>
-                  <dl>
-                    <div>
-                      <dt>持有人代号</dt>
-                      <dd id="preview-holder">待填写</dd>
-                    </div>
-                    <div>
-                      <dt>有效期至</dt>
-                      <dd id="preview-expiry">待填写</dd>
-                    </div>
-                  </dl>
-                  <div class="draft-bottom"><span>ProofPass</span><span>尚未登记</span></div>
-                </details>
+                <label for="expires">有效期至 <small id="expiry-zone"></small></label>
+                <input id="expires" type="datetime-local" />
                 <button id="issue" class="primary">登记凭证</button>
               </article>
+
               <div class="review-column">
-                <article>
+                <details class="draft-card" open>
+                  <summary>实时护照预览</summary>
+                  <div class="draft-body">
+                    <div class="passport-foil" aria-hidden="true"></div>
+                    <div class="draft-top">
+                      <span>PROOFPASS · 凭证草稿</span>
+                      <span class="draft-tag">LIVE PREVIEW</span>
+                    </div>
+                    <h3 id="preview-title">待填写证书标题</h3>
+                    <dl>
+                      <div>
+                        <dt>持有人代号</dt>
+                        <dd id="preview-holder">待填写</dd>
+                      </div>
+                      <div>
+                        <dt>有效期至</dt>
+                        <dd id="preview-expiry">待填写</dd>
+                      </div>
+                    </dl>
+                    <div class="draft-bottom">
+                      <span>PROOFPASS SEAL</span>
+                      <span>草稿预览 · 尚未上链</span>
+                    </div>
+                  </div>
+                </details>
+
+                <article class="revoke-card">
                   <details class="revoke-section" id="revoke-section" hidden>
                     <summary>撤销当前凭证</summary>
-                    <label for="revoke-reason">撤销原因</label
-                    ><input
-                      id="revoke-reason"
-                      maxlength="300"
-                      placeholder="简要说明撤销原因"
-                    /><button id="revoke" class="danger">撤销当前凭证</button>
+                    <label for="revoke-reason">撤销原因</label>
+                    <input id="revoke-reason" maxlength="300" placeholder="简要说明撤销原因" />
+                    <button id="revoke" class="danger">撤销当前凭证</button>
                     <p class="hint">撤销后不可恢复。机构已停用时，请在机构管理中发起紧急撤销。</p>
                   </details>
                 </article>
               </div>
             </div>
           </section>
+
+          <!-- TAB 3: MULTI-SIG GOVERNANCE -->
           <section
             id="governance"
             class="panel"
@@ -346,30 +691,33 @@
           >
             <div class="section-heading">
               <h2>机构管理</h2>
-              <p>由两位治理成员批准后执行。</p>
+              <p>关键权限变更需由三位治理成员中的任意两位批准后自动生效。</p>
             </div>
             <div class="grid">
               <article>
                 <div class="article-heading">
-                  <svg
-                    class="icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="8" cy="9" r="4" />
-                    <path d="m11 12 8 8 2-2-2-2 2-2-2-2-2 2" />
-                  </svg>
+                  <span class="heading-icon" aria-hidden="true">
+                    <svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="8" cy="9" r="4" />
+                      <path d="m11 12 8 8 2-2-2-2 2-2-2-2-2 2" />
+                    </svg>
+                  </span>
                   <h3>发起变更</h3>
                 </div>
-                <p id="governance-access">连接治理钱包后可发起变更。</p>
+                <p id="governance-access" class="empty-callout">
+                  连接治理钱包后可发起机构权限变更。
+                </p>
                 <div id="governance-fields" hidden>
-                  <label for="action">操作</label
-                  ><select id="action">
+                  <label for="action">操作</label>
+                  <select id="action">
                     <option value="0">登记新机构</option>
                     <option value="1">更换签发钱包</option>
                     <option value="2">启用 / 停用机构</option>
@@ -377,29 +725,26 @@
                     <option value="4" id="compromise-option" hidden>标记签发密钥失陷</option>
                   </select>
                   <div id="key-fields">
-                    <label for="new-key">新签发钱包地址</label
-                    ><input
-                      id="new-key"
-                      list="keys"
-                      placeholder="输入钱包地址（0x 开头）"
-                    /><datalist id="keys"></datalist>
+                    <label for="new-key">新签发钱包地址</label>
+                    <input id="new-key" list="keys" placeholder="输入钱包地址（0x 开头）" />
+                    <datalist id="keys"></datalist>
                   </div>
                   <div id="enabled-fields" hidden>
-                    <label for="enabled">机构状态</label
-                    ><select id="enabled">
+                    <label for="enabled">机构状态</label>
+                    <select id="enabled">
                       <option value="false">停用</option>
                       <option value="true">启用</option>
                     </select>
                   </div>
                   <div id="emergency-fields" hidden>
-                    <label for="emergency-id">需撤销的凭证编号</label
-                    ><input id="emergency-id" placeholder="粘贴需撤销的凭证编号（0x 开头）" />
+                    <label for="emergency-id">需撤销的凭证编号</label>
+                    <input id="emergency-id" placeholder="粘贴需撤销的凭证编号（0x 开头）" />
                   </div>
                   <div id="epoch-fields" hidden>
-                    <label for="epoch-number">失陷密钥版本</label
-                    ><input id="epoch-number" type="number" min="1" step="1" />
-                    <label for="epoch-since">失陷起始时间（本地时间）</label
-                    ><input id="epoch-since" type="datetime-local" />
+                    <label for="epoch-number">失陷密钥版本</label>
+                    <input id="epoch-number" type="number" min="1" step="1" />
+                    <label for="epoch-since">失陷起始时间（本地时间）</label>
+                    <input id="epoch-since" type="datetime-local" />
                   </div>
                   <label for="proposal-duration">提案有效期（天）</label>
                   <select id="proposal-duration">
@@ -411,43 +756,44 @@
                     <option value="6">6 天</option>
                     <option value="7">7 天</option>
                   </select>
-                  <label for="reason">变更原因</label
-                  ><textarea id="reason" maxlength="300" placeholder="简要说明变更原因"></textarea
-                  ><button id="propose" class="primary">发起提案</button>
+                  <label for="reason">变更原因</label>
+                  <textarea id="reason" maxlength="300" placeholder="简要说明变更原因"></textarea>
+                  <button id="propose" class="primary">发起提案</button>
                 </div>
               </article>
+
               <article>
                 <div class="article-heading">
-                  <svg
-                    class="icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="m8 12 3 3 5-6" />
-                  </svg>
+                  <span class="heading-icon" aria-hidden="true">
+                    <svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="m8 12 3 3 5-6" />
+                    </svg>
+                  </span>
                   <h3>处理提案</h3>
                 </div>
-                <button id="load-proposals" type="button">加载最近提案</button>
+                <div class="proposal-toolbar">
+                  <button id="load-proposals" type="button">加载最近提案</button>
+                </div>
                 <div id="proposal-list" role="status"></div>
-                <label for="proposal-id">提案编号</label
-                ><input
-                  id="proposal-id"
-                  type="number"
-                  min="1"
-                  step="1"
-                  placeholder="例如 3"
-                /><button id="read-proposal">查看提案</button>
+                <label for="proposal-id">提案编号</label>
+                <div class="inline-action">
+                  <input id="proposal-id" type="number" min="1" step="1" placeholder="例如 3" />
+                  <button id="read-proposal">查看提案</button>
+                </div>
                 <div id="proposal-summary" class="record">输入提案编号查看详情。</div>
                 <div class="actions">
-                  <button id="approve" disabled>批准提案</button
-                  ><button id="execute" disabled class="primary">执行提案</button
-                  ><button id="cancel" class="danger" aria-describedby="withdraw-help" disabled>
+                  <button id="approve" disabled>批准提案</button>
+                  <button id="execute" disabled class="primary">执行提案</button>
+                  <button id="cancel" class="danger" aria-describedby="withdraw-help" disabled>
                     撤回提案
                   </button>
                 </div>
@@ -455,74 +801,8 @@
               </article>
             </div>
           </section>
-          <section
-            id="history"
-            class="panel"
-            role="tabpanel"
-            aria-labelledby="tab-history"
-            tabindex="0"
-          >
-            <div class="section-heading">
-              <h2>导入凭证</h2>
-            </div>
-            <article>
-              <label for="import" id="drop-package">拖入或选择凭证文件（JSON，≤100 KB）</label
-              ><input id="import" type="file" accept=".json,application/json" />
-              <details>
-                <summary>通过分享链接导入</summary>
-                <label for="package-link">核验链接</label
-                ><input id="package-link" type="url" placeholder="粘贴分享的核验链接" />
-                <button id="open-link" type="button">打开链接</button>
-              </details>
-              <div id="package-info" class="record empty">尚未导入凭证</div>
-              <div class="actions">
-                <button id="download" disabled>下载凭证文件</button
-                ><button id="verify" disabled>查询凭证状态</button
-                ><button id="share" disabled>分享核验链接</button>
-              </div>
-              <div id="verdict" class="verdict" role="status">签发或导入凭证后即可核验。</div>
-              <p id="result-age"></p>
-              <button id="report" disabled>下载查询结果</button>
-            </article>
-            <details id="holder-proof" hidden>
-              <summary>持有人钱包出示</summary>
-              <article>
-                <p class="hint">
-                  核验方在同一浏览器生成挑战并验收。签名只证明对已绑定钱包的控制，身份与学校审批仍需独立核对。
-                </p>
-                <h3>核验方生成挑战</h3>
-                <label for="holder-audience">接收学校</label>
-                <input id="holder-audience" maxlength="120" />
-                <label for="holder-purpose">核验用途</label>
-                <input id="holder-purpose" maxlength="120" />
-                <button id="holder-create-challenge" type="button">生成并下载挑战</button>
-                <h3>持有人签名</h3>
-                <label for="holder-challenge-file">核验方发来的挑战文件</label>
-                <input id="holder-challenge-file" type="file" accept=".json,application/json" />
-                <button id="holder-sign" type="button">用绑定钱包签名并下载</button>
-                <h3>核验方验收出示</h3>
-                <label for="holder-presentation-file">持有人签名后的出示文件</label>
-                <input id="holder-presentation-file" type="file" accept=".json,application/json" />
-                <button id="holder-accept" type="button">核验并使用挑战</button>
-                <p id="holder-proof-status" role="status"></p>
-              </article>
-            </details>
-            <details id="record-lookup">
-              <summary>仅查询凭证编号与版本</summary>
-              <article>
-                <label for="lookup-institution">机构编号</label
-                ><input id="lookup-institution" list="orgs" placeholder="与当前机构相同时可留空" />
-                <label for="history-id">凭证编号</label
-                ><input id="history-id" placeholder="粘贴凭证编号（0x 开头）" />
-                <div class="actions">
-                  <button id="query" class="primary">查询记录</button
-                  ><button id="previous" disabled>← 上一版</button
-                  ><button id="next" disabled>下一版 →</button>
-                </div>
-                <div id="history-result" class="record" role="status">输入编号后开始查询。</div>
-              </article>
-            </details>
-          </section>
+
+          <!-- TAB 4: NETWORK TELEMETRY -->
           <section
             id="evidence"
             class="panel"
@@ -531,24 +811,23 @@
             tabindex="0"
             hidden
           >
-            <div class="section-heading section-head">
-              <div>
-                <h2>网络信息</h2>
-                <p>查看工作台使用的网络与合约。</p>
-              </div>
+            <div class="section-heading">
+              <h2>网络信息</h2>
+              <p>当前工作台绑定的链上合约与规范区块校验来源。</p>
             </div>
-            <article class="network-card panel">
+            <article class="network-card">
+              <div class="passport-foil" aria-hidden="true"></div>
               <dl class="network-summary">
-                <div>
-                  <dt>网络</dt>
+                <div class="network-stat">
+                  <dt>网络环境</dt>
                   <dd id="network-name">待加载</dd>
                 </div>
-                <div>
+                <div class="network-stat">
                   <dt>链 ID</dt>
                   <dd id="network-chain">待加载</dd>
                 </div>
                 <div class="network-contract">
-                  <dt>合约地址</dt>
+                  <dt>主合约地址</dt>
                   <dd>
                     <code id="network-address">待加载</code>
                   </dd>
@@ -563,14 +842,18 @@
               >
             </article>
           </section>
+
           <footer>
-            <a class="mobile-base-link" href="../chain/">打开基础版 Sepolia</a>
+            <a class="mobile-base-link" href="../chain/">打开基础版 Sepolia ↗</a>
             <p id="boundary" hidden></p>
           </footer>
+
           <details class="notice technical">
-            <summary>技术详情</summary>
-            <button type="button" id="copy-details">复制 JSON</button>
-            <pre id="details">暂无详情</pre>
+            <summary>技术详情 · JSON 原始遥测</summary>
+            <div class="technical-body">
+              <button type="button" id="copy-details">复制 JSON</button>
+              <pre id="details">暂无详情</pre>
+            </div>
           </details>
         </main>
       </div>
