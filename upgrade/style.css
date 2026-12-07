@@ -120,17 +120,6 @@ pre {
   letter-spacing: -0.01em;
 }
 
-.brand-ver {
-  margin-left: auto;
-  font-family: var(--font-data);
-  font-size: 11px;
-  line-height: 18px;
-  padding: 0 6px;
-  border-radius: 4px;
-  border: 1px solid var(--line-2);
-  color: var(--muted-soft);
-}
-
 .dock-nav {
   display: flex;
   flex-direction: column;
@@ -1244,14 +1233,6 @@ footer {
   justify-content: space-between;
   font-size: 12px;
   color: var(--muted-soft);
-}
-
-.draft-tag {
-  padding: 1px 7px;
-  border-radius: 999px;
-  border: 1px solid var(--line-2);
-  color: var(--muted);
-  font-size: 11px;
 }
 
 .draft-body h3 {
