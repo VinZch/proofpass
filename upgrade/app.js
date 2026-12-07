@@ -502,6 +502,100 @@ async function verify() {
   showVerification(result);
   notify('当前凭证状态：' + report.status);
 }
+function shortId(value) {
+  const s = String(value || '');
+  return s.length > 18 ? `${s.slice(0, 10)}…${s.slice(-6)}` : s;
+}
+function buildVerdictChecks(r, currentPkg) {
+  const integrityState = r.integrity ? 'pass' : 'fail';
+  const statusState = r.status === '有效' ? 'pass' : 'fail';
+  const orgState =
+    r.status === '签发密钥已失陷'
+      ? 'fail'
+      : r.institutionEnabled === false ||
+          (r.currentEpoch && r.keyEpoch && r.keyEpoch < r.currentEpoch)
+        ? 'warning'
+        : r.status === '未登记'
+          ? 'info'
+          : 'pass';
+  const orgValue =
+    r.status === '签发密钥已失陷'
+      ? `密钥失陷 · v${r.keyEpoch}`
+      : r.institutionEnabled === false
+        ? `已停用 · v${r.keyEpoch}`
+        : r.currentEpoch && r.keyEpoch && r.keyEpoch < r.currentEpoch
+          ? `旧密钥 · v${r.keyEpoch}/${r.currentEpoch}`
+          : r.keyEpoch
+            ? `启用 · epoch ${r.keyEpoch}`
+            : '—';
+  const validUntil = currentPkg?.payload?.validUntil;
+  const nowSec = r.query?.blockTimestamp || Math.floor(Date.now() / 1000);
+  let expiryState = 'info';
+  let expiryValue = '—';
+  if (validUntil) {
+    const diffDays = Math.ceil((validUntil - nowSec) / 86400);
+    if (diffDays <= 0 || r.status === '已过期') {
+      expiryState = 'fail';
+      expiryValue = '已过期';
+    } else if (diffDays <= 30) {
+      expiryState = 'warning';
+      expiryValue = `剩余 ${diffDays} 天`;
+    } else {
+      expiryState = 'pass';
+      expiryValue = `剩余 ${diffDays} 天`;
+    }
+  }
+  return [
+    { label: '内容完整性', value: r.integrity ? '哈希匹配' : '内容不匹配', state: integrityState },
+    {
+      label: '登记状态',
+      value: r.status === '有效' ? '有效 · 未撤销' : r.status,
+      state: statusState,
+    },
+    { label: '签发机构', value: orgValue, state: orgState },
+    { label: '有效期', value: expiryValue, state: expiryState },
+  ];
+}
+function buildVersionTimeline(r, currentPkg) {
+  const prevId = currentPkg?.payload?.previousId;
+  const nextId = r.replacedBy;
+  const hasPrev = prevId && prevId !== ZERO;
+  const hasNext = nextId && nextId !== ZERO;
+  if (!hasPrev && !hasNext) return [];
+  const jumpTo = (targetId) => () =>
+    run(async () => {
+      $('record-lookup').open = true;
+      $('lookup-institution').value = r.institution;
+      $('history-id').value = targetId;
+      await query();
+      $('history-result').scrollIntoView?.({ block: 'nearest' });
+    });
+  const items = [];
+  if (hasNext) {
+    items.push({
+      title: '新版本 · 已替代当前凭证',
+      detail: shortId(nextId),
+      current: false,
+      actionLabel: '查看新版',
+      onSelect: jumpTo(nextId),
+    });
+  }
+  items.push({
+    title: hasNext ? '当前凭证 · 已被替代' : '当前凭证 · 最新版本',
+    detail: `${shortId(currentPkg?.payload?.credentialId || '')} · ${r.status}`,
+    current: !hasNext,
+  });
+  if (hasPrev) {
+    items.push({
+      title: '上一版本 · 原凭证',
+      detail: shortId(prevId),
+      current: false,
+      actionLabel: '查看旧版',
+      onSelect: jumpTo(prevId),
+    });
+  }
+  return items;
+}
 function showVerification(result) {
   clearTimeout(timer);
   report = result;
@@ -526,6 +620,10 @@ function showVerification(result) {
             $('history-result').scrollIntoView({ block: 'nearest' });
           })
       : null,
+    {
+      checks: buildVerdictChecks(report, pkg),
+      versions: buildVersionTimeline(report, pkg),
+    },
   );
   details(report);
   timer = setTimeout(() => {
@@ -637,42 +735,110 @@ function proposalTarget(p) {
     `v${packed >> 64n} · ${new Date(Number(packed & ((1n << 64n) - 1n)) * 1000).toLocaleString()}`,
   ];
 }
+function openProposalDrawer() {
+  const drawer = $('proposal-drawer');
+  const backdrop = $('proposal-drawer-backdrop');
+  if (!drawer) return;
+  drawer.hidden = false;
+  drawer.setAttribute('aria-hidden', 'false');
+  if (backdrop) backdrop.hidden = false;
+}
+function closeProposalDrawer() {
+  const drawer = $('proposal-drawer');
+  const backdrop = $('proposal-drawer-backdrop');
+  if (!drawer) return;
+  drawer.hidden = true;
+  drawer.setAttribute('aria-hidden', 'true');
+  if (backdrop) backdrop.hidden = true;
+}
+if ($('close-proposal-drawer')) $('close-proposal-drawer').onclick = closeProposalDrawer;
+if ($('proposal-drawer-backdrop')) $('proposal-drawer-backdrop').onclick = closeProposalDrawer;
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('proposal-drawer') && !$('proposal-drawer').hidden)
+    closeProposalDrawer();
+});
+function proposalTone(state) {
+  if (state === '已执行') return 'ok';
+  if (state === '可执行' || state === '待处理' || state === '待我批准') return 'warn';
+  if (state === '已撤回' || state === '已超时') return 'neutral';
+  return 'bad';
+}
 async function listProposals() {
   const target = $('proposal-list');
   target.textContent = '正在读取最近提案…';
   try {
     const entries = await adapter.recentProposals(account || null);
-    target.textContent = entries.length ? '' : '暂无提案。';
-    const groups = new Map();
+    if (!entries.length) {
+      target.textContent = '暂无提案。';
+      return;
+    }
+    const table = document.createElement('table');
+    table.className = 'proposal-table';
+    const thead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    for (const col of ['编号', '操作', '机构', '票数', '截止时间', '状态', '']) {
+      const th = document.createElement('th');
+      th.textContent = col;
+      headRow.append(th);
+    }
+    thead.append(headRow);
+    const tbody = document.createElement('tbody');
     for (const p of entries) {
-      const state = proposalState(p);
-      const group =
-        state === '待处理'
-          ? account && !p.alreadyApproved && role.includes('治理成员')
-            ? '待我批准'
-            : '待批准'
-          : state === '可执行'
-            ? state
-            : '已结束';
-      if (!groups.has(group)) groups.set(group, []);
-      groups.get(group).push(p);
+      const rawState = proposalState(p);
+      const label =
+        rawState === '待处理' && account && !p.alreadyApproved && role.includes('治理成员')
+          ? '待我批准'
+          : rawState;
+      const tr = document.createElement('tr');
+      const openThis = () =>
+        run(async () => {
+          $('proposal-id').value = String(p.id);
+          await readProposal();
+        });
+      tr.onclick = openThis;
+
+      const tdId = document.createElement('td');
+      tdId.className = 'mono-cell';
+      tdId.textContent = `#${p.id}`;
+
+      const tdAction = document.createElement('td');
+      tdAction.textContent = ACTIONS[p.action];
+
+      const tdOrg = document.createElement('td');
+      tdOrg.className = 'mono-cell';
+      tdOrg.textContent = shortId(p.institution);
+      tdOrg.title = p.institution;
+
+      const tdVotes = document.createElement('td');
+      tdVotes.className = 'mono-cell';
+      tdVotes.textContent = `${p.approvals} / ${p.threshold}`;
+
+      const tdDeadline = document.createElement('td');
+      tdDeadline.className = 'mono-cell';
+      tdDeadline.textContent = new Date(p.deadline * 1000).toLocaleString();
+
+      const tdState = document.createElement('td');
+      const pill = document.createElement('span');
+      pill.className = `status-pill tone-${proposalTone(label)}`;
+      pill.textContent = label;
+      tdState.append(pill);
+
+      const tdBtn = document.createElement('td');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'table-action-btn';
+      btn.textContent = '查看';
+      btn.onclick = (event) => {
+        event.stopPropagation();
+        openThis();
+      };
+      tdBtn.append(btn);
+
+      tr.append(tdId, tdAction, tdOrg, tdVotes, tdDeadline, tdState, tdBtn);
+      tbody.append(tr);
     }
-    for (const [name, proposals] of groups) {
-      const heading = document.createElement('h4');
-      heading.textContent = name;
-      target.append(heading);
-      for (const p of proposals) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = `#${p.id} · ${ACTIONS[p.action]} · ${proposalState(p)}`;
-        button.onclick = () =>
-          run(async () => {
-            $('proposal-id').value = String(p.id);
-            await readProposal();
-          });
-        target.append(button);
-      }
-    }
+    table.append(thead, tbody);
+    target.replaceChildren(table);
   } catch (error) {
     target.textContent = '提案列表暂不可用，可输入编号重新查询。';
     throw error;
@@ -680,6 +846,7 @@ async function listProposals() {
 }
 async function readProposal() {
   invalidateProposal('正在读取提案…');
+  openProposalDrawer();
   const token = generation;
   try {
     const id = Number(required('proposal-id'));
@@ -1055,12 +1222,15 @@ function activateTab(button) {
   document
     .querySelector('.workspace-shell')
     .classList.toggle('evidence-view', button.dataset.tab === 'evidence');
-  $('page-title').textContent = {
+  const tabTitles = {
     credentials: '签发与更正',
     governance: '机构管理',
     history: '核验凭证',
     evidence: '网络信息',
-  }[button.dataset.tab];
+  };
+  const title = tabTitles[button.dataset.tab];
+  $('page-title').textContent = title;
+  if ($('page-heading')) $('page-heading').textContent = title;
   for (const b of tabs) {
     const active = b === button;
     b.classList.toggle('selected', active);

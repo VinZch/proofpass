@@ -26,7 +26,9 @@ export function fields(rows) {
   return list;
 }
 
-export function renderVerdict(target, result, rows, onNext) {
+export function renderVerdict(target, result, rows, onNext, options = {}) {
+  const header = document.createElement('div');
+  header.className = 'verdict-head';
   const title = document.createElement('strong');
   title.textContent = {
     pass: '✓ 技术核验通过',
@@ -34,14 +36,82 @@ export function renderVerdict(target, result, rows, onNext) {
     fail: '× 技术核验未通过',
   }[result.verdict];
   const reason = document.createElement('p');
+  reason.className = 'verdict-reason';
   reason.textContent = result.conclusion;
+  header.append(title, reason);
+
+  /** @type {HTMLElement[]} */
+  const nodes = [header];
+
+  if (Array.isArray(options.checks) && options.checks.length) {
+    const strip = document.createElement('div');
+    strip.className = 'verdict-checks';
+    for (const item of options.checks) {
+      const cell = document.createElement('div');
+      cell.className = 'verdict-check';
+      cell.dataset.state = item.state || 'info';
+      const label = document.createElement('span');
+      label.className = 'check-label';
+      const icon = { pass: '✓', warning: '!', fail: '×', info: '·' }[item.state] || '·';
+      label.textContent = `${icon} ${item.label}`;
+      const value = document.createElement('b');
+      value.className = 'check-value';
+      value.textContent = item.value;
+      cell.append(label, value);
+      strip.append(cell);
+    }
+    nodes.push(strip);
+  }
+
+  nodes.push(fields(rows));
+
+  if (Array.isArray(options.versions) && options.versions.length) {
+    const wrap = document.createElement('div');
+    wrap.className = 'version-timeline-wrap';
+    const heading = document.createElement('h4');
+    heading.className = 'timeline-heading';
+    heading.textContent = '版本关联';
+    const list = document.createElement('ol');
+    list.className = 'version-timeline';
+    for (const v of options.versions) {
+      const li = document.createElement('li');
+      if (v.current) li.className = 'is-current';
+      const dot = document.createElement('span');
+      dot.className = 'tl-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      const body = document.createElement('div');
+      body.className = 'tl-body';
+      const vTitle = document.createElement('b');
+      vTitle.textContent = v.title;
+      const vSub = document.createElement('small');
+      vSub.textContent = v.detail;
+      body.append(vTitle, vSub);
+      li.append(dot, body);
+      if (v.onSelect) {
+        const jump = document.createElement('button');
+        jump.type = 'button';
+        jump.className = 'tl-jump';
+        jump.textContent = v.actionLabel || '查看';
+        jump.onclick = v.onSelect;
+        li.append(jump);
+      }
+      list.append(li);
+    }
+    wrap.append(heading, list);
+    nodes.push(wrap);
+  }
+
   const offchain = document.createElement('p');
+  offchain.className = 'verdict-offchain';
   offchain.textContent = '链下事项（未验证）：持有人身份、学校审批。';
+  nodes.push(offchain);
+
   target.dataset.verdict = result.verdict;
-  target.replaceChildren(title, reason, fields(rows), offchain);
+  target.replaceChildren(...nodes);
   if (onNext) {
     const next = document.createElement('button');
     next.type = 'button';
+    next.className = 'verdict-next';
     next.textContent = '查看新版本';
     next.onclick = onNext;
     target.append(next);
