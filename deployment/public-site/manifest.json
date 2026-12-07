@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-07T07:39:24.877618+00:00",
-  "assetVersion": "6826e7017245ef5f",
+  "generatedAt": "2026-12-07T07:55:32.367989+00:00",
+  "assetVersion": "c30165c6fd351ee9",
   "entry": "index.html -> ./upgrade/",
   "target": "HTTPS static hosting, including GitHub Pages repository subpaths",
   "scope": "Upgraded Sepolia workbench only; historical test assets, legacy demos, and local-chain entry points are excluded",
   "fileCount": 27,
-  "totalBytes": 802303,
-  "archiveBytes": 239498,
+  "totalBytes": 802225,
+  "archiveBytes": 239452,
   "configs": {
     "upgrade": {
       "mode": "testnet",
@@ -18,7 +18,7 @@
     }
   },
   "validation": {
-    "checkedReferences": 41,
+    "checkedReferences": 40,
     "hiddenLocalOnlyLinks": [],
     "subpathCompatible": true
   },
@@ -36,17 +36,17 @@
     {
       "path": "chain/adapters.js",
       "bytes": 11036,
-      "sha256": "185a4dce37d099ac94b69071acc5391d1d752f739000f8bc2f3d9a84ffdc7609"
+      "sha256": "5d7fe2a5dcebf2d12dc22238a65e4432e17929c6d048bbc25cb5c2dff8e3db4c"
     },
     {
       "path": "chain/deployment.js",
       "bytes": 2447,
-      "sha256": "2e5d60af75b3c639d4490334de892300bae6ebca5e0415188f9aa7eb50630146"
+      "sha256": "f375642aa22e5749e6cd15bd60cea0e3508b6e2711b877426d853589a61c3810"
     },
     {
       "path": "chain/protocol.js",
       "bytes": 4894,
-      "sha256": "6f14e9d22bf618e1701c912311586aafc452258ecfc4467bfe102007ff5c4073"
+      "sha256": "ce09f5aa48bad8f42c083c297f83151e22c521e0b4dd5b7771e10ab34070b04e"
     },
     {
       "path": "chain/rpc.js",
@@ -56,7 +56,7 @@
     {
       "path": "chain/transaction.js",
       "bytes": 8343,
-      "sha256": "c207307c83f6208281fcf0f57612237a1462dca699f144e1546eba44691b3df7"
+      "sha256": "efb27ffdaf5231f564bde7669f788a6af3469436cdec8aa981c4b4acf6a9fa58"
     },
     {
       "path": "chain/vendor/ethers-LICENSE.md",
@@ -76,7 +76,7 @@
     {
       "path": "shared/addressbook.js",
       "bytes": 973,
-      "sha256": "296f1daaaa8b4ae688c59798e42b3ab3c1aa74143f4fe71d914a9e914ae379af"
+      "sha256": "9d32bac8e12574440667b966fd184864d35f121abf56375249e6896aa720441f"
     },
     {
       "path": "shared/commitment.js",
@@ -86,12 +86,12 @@
     {
       "path": "shared/drafts.js",
       "bytes": 4203,
-      "sha256": "b299543b7537006d300dff4cb4ce295ca4fff5bd86a8e1b80f42a4e487809552"
+      "sha256": "cddbd8f3d9d345068fea0b170cb4c8d66ad4a3dd779275ab9b1c188931d1488b"
     },
     {
       "path": "shared/share.js",
       "bytes": 3151,
-      "sha256": "877a7ac624bbc4f168791c0684d437162e79946b7f92222ba241a93c62e201b1"
+      "sha256": "62c2ab5f809dd16d8d5b0664372d4cb6c8ef87a4f692d3f4e0d6da7bc2a6844e"
     },
     {
       "path": "shared/tokens.css",
@@ -121,17 +121,17 @@
     {
       "path": "upgrade/adapter.js",
       "bytes": 5753,
-      "sha256": "f2fa651657881da6ba8b72f100799183ae7283b98c325fd7d1dc93bb791f2b26"
+      "sha256": "5a44a5941986105efd125a7a9445f471394c7cc40ebb7a659d0ce4f50e90f1ce"
     },
     {
       "path": "upgrade/app.js",
       "bytes": 54355,
-      "sha256": "4b5701a0d32402dd00d2be614df7a5d506ec2d2933abd30070c6189c3ccf72b5"
+      "sha256": "920eca9913479e235766a9851869342339d69400fe2354cb11c7544571c1e0a1"
     },
     {
       "path": "upgrade/bootstrap.js",
       "bytes": 7913,
-      "sha256": "d9db61eb1c88f0335211c291af16f3e84fc96ccbf4db7bb157048017ea75c847"
+      "sha256": "8c128caaab0f27a418af228c0667fa90c64b4afe46ecd4dc83452ed5cefa1ef4"
     },
     {
       "path": "upgrade/config.json",
@@ -140,18 +140,18 @@
     },
     {
       "path": "upgrade/index.html",
-      "bytes": 38714,
-      "sha256": "95220d47f454967d0510cc2f8e8689cdc4d1856991a4666ab89f77a627f857ec"
+      "bytes": 38636,
+      "sha256": "e8ba513fbc31f226a11986c7052a623033e3d1c69ef6d1051bdc5575da28dc81"
     },
     {
       "path": "upgrade/presentation.js",
       "bytes": 7426,
-      "sha256": "dc1b004179ddc92d305cb2ab359a36b3f4900215a7ce6497751035ae35b5fcc4"
+      "sha256": "34cc84998873acd5e2f05b71e21490a7878ed8589e9a419a45ef2056aba22def"
     },
     {
       "path": "upgrade/protocol.js",
       "bytes": 4545,
-      "sha256": "3788e105be0fefb4284af86ead7e59510dcb1ec36e4ebc8c13a302660ccf5d7b"
+      "sha256": "c7c4557f7febbe42132743e049fd5661ef9ba07d34bc102914d46ee89f688fcc"
     },
     {
       "path": "upgrade/style.css",
