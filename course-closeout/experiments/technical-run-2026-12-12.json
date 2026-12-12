@@ -1,0 +1,380 @@
+{
+  "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+  "at": "2026-12-12T11:23:12.188Z",
+  "mode": "本机纯技术模拟，无参与者，无工时估计",
+  "chain": {
+    "chainId": 31337,
+    "address": "0x00517554b475f9d859fa69806d423de0c4f32114"
+  },
+  "runInputs": "119e05f30acf250a11eeadc26c4bed25c333385c2948172a933726ab29d6de0e",
+  "taskEvents": [
+    {
+      "caseId": "SIM-01",
+      "variant": "A",
+      "flow": "B",
+      "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+      "evidence": "local_technical_simulation",
+      "humanDisposition": null,
+      "facts": {
+        "content": "match",
+        "record": "active",
+        "institution": "enabled",
+        "key": "not_applicable",
+        "expiry": "valid",
+        "holderBinding": "unbound"
+      },
+      "reasonCodes": [],
+      "technicalPass": true
+    },
+    {
+      "caseId": "SIM-01",
+      "variant": "A",
+      "flow": "C",
+      "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+      "evidence": "local_technical_simulation",
+      "humanDisposition": null,
+      "facts": {
+        "content": "match",
+        "record": "active",
+        "institution": "enabled",
+        "key": "current",
+        "expiry": "valid",
+        "holderBinding": "unbound"
+      },
+      "reasonCodes": [],
+      "technicalPass": true,
+      "query": {
+        "mode": "local-evm",
+        "chainId": 31337,
+        "registryAddress": "0x00517554b475f9d859fa69806d423de0c4f32114",
+        "blockNumber": 6,
+        "blockHash": "0x07879518f5fe31897bc035d301ca4251e8809b0b1419d04a59daa4837e02ade3",
+        "blockTimestamp": 1797074591,
+        "at": "2026-12-12T11:23:12.097Z"
+      }
+    },
+    {
+      "caseId": "SIM-01",
+      "variant": "B",
+      "flow": "B",
+      "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+      "evidence": "local_technical_simulation",
+      "humanDisposition": null,
+      "facts": {
+        "content": "match",
+        "record": "active",
+        "institution": "enabled",
+        "key": "not_applicable",
+        "expiry": "valid",
+        "holderBinding": "unbound"
+      },
+      "reasonCodes": [],
+      "technicalPass": true
+    },
+    {
+      "caseId": "SIM-01",
+      "variant": "B",
+      "flow": "C",
+      "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+      "evidence": "local_technical_simulation",
+      "humanDisposition": null,
+      "facts": {
+        "content": "match",
+        "record": "active",
+        "institution": "enabled",
+        "key": "current",
+        "expiry": "valid",
+        "holderBinding": "unbound"
+      },
+      "reasonCodes": [],
+      "technicalPass": true,
+      "query": {
+        "mode": "local-evm",
+        "chainId": 31337,
+        "registryAddress": "0x00517554b475f9d859fa69806d423de0c4f32114",
+        "blockNumber": 7,
+        "blockHash": "0x30cde7f43326a8803cad76e45b880c3761781a57438805cadf1c1ae9d88c5fab",
+        "blockTimestamp": 1797074591,
+        "at": "2026-12-12T11:23:12.107Z"
+      }
+    },
+    {
+      "caseId": "SIM-02",
+      "variant": "A",
+      "flow": "B",
+      "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+      "evidence": "local_technical_simulation",
+      "humanDisposition": null,
+      "facts": {
+        "content": "mismatch",
+        "record": "active",
+        "institution": "enabled",
+        "key": "not_applicable",
+        "expiry": "valid",
+        "holderBinding": "unbound"
+      },
+      "reasonCodes": [
+        "CONTENT_MISMATCH"
+      ],
+      "technicalPass": false
+    },
+    {
+      "caseId": "SIM-02",
+      "variant": "A",
+      "flow": "C",
+      "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+      "evidence": "local_technical_simulation",
+      "humanDisposition": null,
+      "facts": {
+        "content": "mismatch",
+        "record": "active",
+        "institution": "enabled",
+        "key": "current",
+        "expiry": "valid",
+        "holderBinding": "unbound"
+      },
+      "reasonCodes": [
+        "CONTENT_MISMATCH"
+      ],
+      "technicalPass": false,
+      "query": {
+        "mode": "local-evm",
+        "chainId": 31337,
+        "registryAddress": "0x00517554b475f9d859fa69806d423de0c4f32114",
+        "blockNumber": 8,
+        "blockHash": "0xc1aaaf85a1b0e459a3f9c6ecb3814fb3f0eb5ae180d971c35d70cc538a4cd287",
+        "blockTimestamp": 1797074591,
+        "at": "2026-12-12T11:23:12.115Z"
+      }
+    },
+    {
+      "caseId": "SIM-02",
+      "variant": "B",
+      "flow": "B",
+      "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+      "evidence": "local_technical_simulation",
+      "humanDisposition": null,
+      "facts": {
+        "content": "mismatch",
+        "record": "active",
+        "institution": "enabled",
+        "key": "not_applicable",
+        "expiry": "valid",
+        "holderBinding": "unbound"
+      },
+      "reasonCodes": [
+        "CONTENT_MISMATCH"
+      ],
+      "technicalPass": false
+    },
+    {
+      "caseId": "SIM-02",
+      "variant": "B",
+      "flow": "C",
+      "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+      "evidence": "local_technical_simulation",
+      "humanDisposition": null,
+      "facts": {
+        "content": "mismatch",
+        "record": "active",
+        "institution": "enabled",
+        "key": "current",
+        "expiry": "valid",
+        "holderBinding": "unbound"
+      },
+      "reasonCodes": [
+        "CONTENT_MISMATCH"
+      ],
+      "technicalPass": false,
+      "query": {
+        "mode": "local-evm",
+        "chainId": 31337,
+        "registryAddress": "0x00517554b475f9d859fa69806d423de0c4f32114",
+        "blockNumber": 9,
+        "blockHash": "0xaafcf292ec7b016f267e0d3c5d6fbd1294f5601f31fc582bed4ec74393bb68dd",
+        "blockTimestamp": 1797074591,
+        "at": "2026-12-12T11:23:12.122Z"
+      }
+    },
+    {
+      "caseId": "SIM-03",
+      "variant": "A",
+      "flow": "B",
+      "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+      "evidence": "local_technical_simulation",
+      "humanDisposition": null,
+      "technicalPass": false,
+      "reasonCodes": [
+        "CONTENT_MISMATCH"
+      ]
+    },
+    {
+      "caseId": "SIM-03",
+      "variant": "A",
+      "flow": "C",
+      "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+      "evidence": "local_technical_simulation",
+      "humanDisposition": null,
+      "technicalPass": false,
+      "stage": "unauthorized issuer cannot register"
+    },
+    {
+      "caseId": "SIM-03",
+      "variant": "B",
+      "flow": "B",
+      "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+      "evidence": "local_technical_simulation",
+      "humanDisposition": null,
+      "technicalPass": false,
+      "code": "UNTRUSTED_ISSUER"
+    },
+    {
+      "caseId": "SIM-03",
+      "variant": "B",
+      "flow": "C",
+      "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+      "evidence": "local_technical_simulation",
+      "humanDisposition": null,
+      "technicalPass": false,
+      "code": "CONFIGURATION_MISMATCH"
+    },
+    {
+      "caseId": "SIM-05",
+      "variant": "A",
+      "flow": "B",
+      "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+      "evidence": "local_technical_simulation",
+      "humanDisposition": null,
+      "facts": {
+        "content": "match",
+        "record": "revoked",
+        "institution": "enabled",
+        "key": "not_applicable",
+        "expiry": "valid",
+        "holderBinding": "unbound"
+      },
+      "reasonCodes": [
+        "REVOKED"
+      ],
+      "technicalPass": false
+    },
+    {
+      "caseId": "SIM-05",
+      "variant": "A",
+      "flow": "C",
+      "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+      "evidence": "local_technical_simulation",
+      "humanDisposition": null,
+      "facts": {
+        "content": "match",
+        "record": "revoked",
+        "institution": "enabled",
+        "key": "current",
+        "expiry": "valid",
+        "holderBinding": "unbound"
+      },
+      "reasonCodes": [
+        "REVOKED"
+      ],
+      "technicalPass": false,
+      "query": {
+        "mode": "local-evm",
+        "chainId": 31337,
+        "registryAddress": "0x00517554b475f9d859fa69806d423de0c4f32114",
+        "blockNumber": 13,
+        "blockHash": "0xb8642eff11d04e63d3228dd3e9b7e8fc6f753a3480c877c09cda5a7e90b1afb7",
+        "blockTimestamp": 1797074591,
+        "at": "2026-12-12T11:23:12.161Z"
+      }
+    },
+    {
+      "caseId": "SIM-05",
+      "variant": "B",
+      "flow": "B",
+      "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+      "evidence": "local_technical_simulation",
+      "humanDisposition": null,
+      "repeatedWriteRejected": true
+    },
+    {
+      "caseId": "SIM-05",
+      "variant": "B",
+      "flow": "C",
+      "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+      "evidence": "local_technical_simulation",
+      "humanDisposition": null,
+      "repeatedWriteRejected": true
+    }
+  ],
+  "humanObservations": [],
+  "governance": {
+    "singleAdmin": [
+      {
+        "action": "revoke",
+        "actor": "registry-admin",
+        "issuer": "institution-A",
+        "credentialId": "0x08c0086b6f968eb8764b291064769ca0af9928eb3b01d0ce2f0d42c2fd4a3d82"
+      },
+      {
+        "action": "setEnabled",
+        "actor": "registry-admin",
+        "issuer": "institution-A",
+        "enabled": false
+      }
+    ],
+    "oneVote": {
+      "id": 3,
+      "action": 2,
+      "institution": "0xd904e38586bee81691924acecdff973bde035682e38ae4926a2ff2b31c4c1572",
+      "key": "0x0000000000000000000000000000000000000000",
+      "enabled": false,
+      "credentialId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "reasonHash": "0xc008328d0c2de40e8553b0bf88343c06c91e618130f4ca879f11bb1ea4b2d113",
+      "revision": 1,
+      "deadline": 1797078191,
+      "blockTimestamp": 1797074591,
+      "approvals": 1,
+      "threshold": 2,
+      "executed": false,
+      "cancelled": false,
+      "stale": false,
+      "pending": true,
+      "alreadyApproved": true,
+      "proposer": "0x8aec027142661459ddb2632bd7a0a14899e1701c",
+      "canWithdraw": true
+    },
+    "twoVotes": {
+      "id": 3,
+      "action": 2,
+      "institution": "0xd904e38586bee81691924acecdff973bde035682e38ae4926a2ff2b31c4c1572",
+      "key": "0x0000000000000000000000000000000000000000",
+      "enabled": false,
+      "credentialId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "reasonHash": "0xc008328d0c2de40e8553b0bf88343c06c91e618130f4ca879f11bb1ea4b2d113",
+      "revision": 1,
+      "deadline": 1797078191,
+      "blockTimestamp": 1797074591,
+      "approvals": 2,
+      "threshold": 2,
+      "executed": true,
+      "cancelled": false,
+      "stale": true,
+      "pending": false,
+      "alreadyApproved": true,
+      "proposer": "0x8aec027142661459ddb2632bd7a0a14899e1701c",
+      "canWithdraw": false
+    },
+    "secondUnavailable": {
+      "B": "管理员一人可停用",
+      "C": "第一票后仍启用，待第二位治理成员批准"
+    },
+    "duplicateRejected": true
+  },
+  "unmeasured": [
+    "流程 A 真实渠道",
+    "SIM-04A/B",
+    "SIM-06A/B",
+    "SIM-07A/B",
+    "SIM-08A/B 的参与者任务"
+  ]
+}

@@ -1169,5 +1169,22 @@
       "path": "upgrade/protocol.js",
       "sha256AtReview": "297bb07beb50f5049a53adfeb39fd6637eb9ac1aca7f9fcf65048da5f1446f95"
     }
-  ]
+  ],
+  "currentTechnicalRun": {
+    "path": "course-closeout/experiments/technical-run-2026-12-12.json",
+    "runId": "4ada2767-b9f7-4f23-89a2-fe9bb667ea75",
+    "events": 16,
+    "coveredTaskIds": [
+      "SIM-01A",
+      "SIM-01B",
+      "SIM-02A",
+      "SIM-02B",
+      "SIM-03A",
+      "SIM-03B",
+      "SIM-05A",
+      "SIM-05B"
+    ],
+    "humanParticipants": 0,
+    "sharedScenarios": "course-closeout/experiments/scenarios.json"
+  }
 }

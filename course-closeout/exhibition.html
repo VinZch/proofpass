@@ -25,8 +25,14 @@
 <div class="bottom"><span>证据范围：技术原型已跑通；人测资料为模拟，真实研究尚未完成。</span><span>团队成员：________ / ________ / ________</span></div>
 </section>
 <section class="slide" id="slide-2" aria-labelledby="title-2" hidden>
-<div class="topline"><span class="brand">Proof<b>Pass</b></span><span>同一业务流程，比较三种支撑方式 / 02</span></div>
-<p class="topic">流程与三方案</p><h2 id="title-2">改变记录与核验方式，<br>不跳过学校的审核责任。</h2>
+<p class="topic">审核流程与待查断点</p><h2 id="title-2">一份证书会在哪一步退回？</h2>
+<div class="flow" aria-label="访谈待核对的流程"><span>学生提交</span><i aria-hidden="true">→</i><span>学校查询来源</span><i aria-hidden="true">→</i><span>遇疑点询证或补件</span><i aria-hidden="true">→</i><span>学校作出认定</span></div>
+<div class="grid two"><div class="card"><h3>需要查明</h3><p>问最近一单的查询入口、材料退回原因和责任人。分别记录实际操作、等待与补件次数。</p></div>
+<div class="card"><h3>真实证据待补</h3><p>至少访谈管理者、使用者、被影响者各一人。访谈与任务人测各自记录有效人数和缺席角色。</p></div></div>
+</section>
+<section class="slide" id="slide-3" aria-labelledby="title-3" hidden>
+<div class="topline"><span class="brand">Proof<b>Pass</b></span><span>同一业务流程，比较三种支撑方式 / 03</span></div>
+<p class="topic">流程与三方案</p><h2 id="title-3">改变记录与核验方式，<br>不跳过学校的审核责任。</h2>
 <div class="flow" aria-label="业务流程"><span>机构签发</span><i aria-hidden="true">→</i><span>学生提交</span><i aria-hidden="true">→</i><span>核验来源与状态</span><i aria-hidden="true">→</i><span>学校按规则审批</span><i aria-hidden="true">→</i><span>更正 / 撤销追溯</span></div>
 <table class="compare"><caption class="sr-only">三种核验方案的适用条件与代价</caption><thead><tr><th scope="col">方案</th><th scope="col">适用条件</th><th scope="col">主要代价 / 未解决问题</th></tr></thead><tbody>
 <tr><td>现有流程<br><span class="pill">人工 + 官方渠道</span></td><td>官方查询已覆盖、低频申请、原机构可响应。</td><td>逐项核对和跨机构联系；不同类型证书的查询入口不统一。</td></tr>
@@ -36,9 +42,9 @@
 <div class="callout">比较指标：同类任务耗时、人工步骤、误判 / 返工、接入与治理成本。尚无真实人测，不报告“提升百分比”。</div>
 <div class="bottom"><span>来源：课程指导书、选题申报书；表内为方案分析，不是实证排名。</span><span>可回答：为什么不用数据库？</span></div>
 </section>
-<section class="slide" id="slide-3" aria-labelledby="title-3" hidden>
-<div class="topline"><span class="brand">Proof<b>Pass</b></span><span>数据最小化 + 治理五要素 / 03</span></div>
-<p class="topic">最小链上数据和治理</p><h2 id="title-3">链上留状态与关联，<span class="accent">真实材料留在授权边界内。</span></h2>
+<section class="slide" id="slide-4" aria-labelledby="title-4" hidden>
+<div class="topline"><span class="brand">Proof<b>Pass</b></span><span>数据最小化 + 治理五要素 / 04</span></div>
+<p class="topic">最小链上数据和治理</p><h2 id="title-4">链上留状态与关联，<span class="accent">真实材料留在授权边界内。</span></h2>
 <div class="grid two" style="margin-top:22px"><div class="card"><div class="kicker">ON-CHAIN / 可审计记录</div><h3>随机凭证 ID · 机构 ID · 内容承诺</h3><p>记录签发密钥及版本、时间、撤销状态、前后版关联；治理提案保留投票与原因摘要。承诺绑定链、合约和凭证内容。</p></div><div class="card"><div class="kicker">OFF-CHAIN / 授权持有</div><h3>证书正文 · 身份材料 · 原始依据</h3><p>正文与随机盐保存在凭证包，持有人按需提供；身份与审批另行审核。公开哈希不等于匿名，凭证包也需保护。</p></div></div>
 <div class="grid governance">
 <div class="card"><h3>节点</h3><p>当前运行于 Sepolia 公共测试网，未建设校园联盟链节点。</p></div>
@@ -50,36 +56,23 @@
 <div class="callout">机构停用限制后续业务写入，并不自动否定全部历史证书。</div>
 <div class="bottom"><span>当前限制：治理成员不可轮换；同机三个钱包仅验证权限逻辑，不代表三个真实机构。</span><a href="../upgrade/升级说明.md" target="_blank" rel="noopener">协议与治理说明 ↗</a></div>
 </section>
-<section class="slide" id="slide-4" aria-labelledby="title-4" hidden>
-<div class="topline"><span class="brand">Proof<b>Pass</b></span><span>真实 Sepolia 交易 · 虚构 TEST ONLY 凭证 / 04</span></div>
-<p class="topic">测试网真实成果</p><h2 id="title-4">三份凭证包，三个可复核的历史状态。</h2>
-<p class="lead" style="font-size:16px;margin-bottom:17px">两票准入 → 签发 → 原子更正 → 密钥轮换 → 新密钥签发 → 停用 → 紧急撤销；IAB 未连接钱包完成独立导入与报告导出。</p>
-<div class="grid three">
-<article class="card evidence-card"><figure class="shot"><a class="image-link" href="../evidence/upgrade-sepolia-independent-original.jpg" target="_blank" rel="noopener" aria-label="打开原版凭证的完整原始截图"><img src="../evidence/upgrade-sepolia-independent-original.jpg" alt="ProofPass IAB 原版凭证核验界面，显示已被更正版替代" width="1280" height="1782"></a><figcaption>来源：AI 操作 IAB 归档的真实技术截图<br>报告查询：2026-11-07 15:57:44（北京时间）</figcaption></figure><div class="result amber">原版：已被替代</div><p>内容匹配 · 技术核验不通过<br>查询区块 12082330</p><div class="source-row"><a href="../evidence/upgrade-sepolia-independent-original-replaced-report.json" target="_blank" rel="noopener">原始报告 ↗</a></div></article>
-<article class="card evidence-card"><figure class="shot"><a class="image-link" href="../evidence/upgrade-sepolia-independent-revoked.jpg" target="_blank" rel="noopener" aria-label="打开更正版凭证的完整原始截图"><img src="../evidence/upgrade-sepolia-independent-revoked.jpg" alt="ProofPass IAB 更正版凭证核验界面，显示已紧急撤销" width="1280" height="1782"></a><figcaption>来源：AI 操作 IAB 归档的真实技术截图<br>报告查询：2026-11-07 15:56:57（北京时间）</figcaption></figure><div class="result pink">更正版：已紧急撤销</div><p>内容匹配 · 技术核验不通过<br>查询区块 12082327</p><div class="source-row"><a href="../evidence/upgrade-sepolia-independent-corrected-revoked-report.json" target="_blank" rel="noopener">原始报告 ↗</a></div></article>
-<article class="card evidence-card"><figure class="shot"><a class="image-link" href="../evidence/upgrade-sepolia-independent-key2.jpg" target="_blank" rel="noopener" aria-label="打开新密钥凭证的完整原始截图"><img src="../evidence/upgrade-sepolia-independent-key2.jpg" alt="ProofPass IAB 密钥版本二凭证核验界面，显示有效、机构停用、持有人未验证和学校未审批" width="1280" height="1782"></a><figcaption>来源：AI 操作 IAB 归档的真实技术截图<br>报告查询：2026-11-07 15:58:09（北京时间）</figcaption></figure><div class="result green">新密钥凭证：有效</div><p>内容匹配 · 技术核验通过<br>查询区块 12082332</p><div class="source-row"><a href="../evidence/upgrade-sepolia-independent-key2-valid-report.json" target="_blank" rel="noopener">原始报告 ↗</a></div></article>
-</div>
-<div class="source-row"><span class="code">链 ID 11155111 · 合约 0x623b2e6a55003da0aa144ef0ec53547af3f61410</span><a href="../evidence/upgrade-sepolia-independent-browser-acceptance.json" target="_blank" rel="noopener">验收索引 ↗</a></div>
-<div class="bottom"><span>三份报告：机构停用、持有人未验证、学校未审批。原图保留；团队需亲自复查并带日期取证，不计自主现场材料。</span><span>固定区块快照；当前状态需重新查询。</span></div>
-</section>
 <section class="slide" id="slide-5" aria-labelledby="title-5" hidden>
-<div class="topline"><span class="brand">Proof<b>Pass</b></span><span>3 分钟展台路线 · 任一成员均可讲解 / 05</span></div>
-<p class="topic">现场演示与证据</p><h2 id="title-5">先讲判断，再用证据回答“为什么”。</h2>
-<div class="grid two" style="margin-top:22px"><div class="card"><ol class="timeline"><li><time>0:00–0:15</time><div><strong>问题与范围</strong><p>区分内容是否变化、记录状态、学校是否认可；不将痛点假设当成实测。</p></div></li><li><time>0:15–0:50</time><div><strong>必做档：离线文件指纹</strong><p>主网页“03 · 文件指纹”：先比较同一文件，再换成改动一个标点的样例，解释 SHA-256 与本机计算时间。</p></div></li><li><time>0:50–1:25</time><div><strong>三状态已有证据</strong><p>展示原版被替代、更正版紧急撤销、新密钥凭证有效；指出报告日期、区块和下载入口。</p></div></li><li><time>1:25–2:00</time><div><strong>治理与条件性结论</strong><p>解释 2/3 权限、同机三钱包边界；技术状态不代替身份与学校审批，不为上链而上链。</p></div></li><li><time>2:00–3:00</time><div><strong>随机成员问答</strong><p>停止切页，两名非组长成员按提问回答；每人都应会操作、读证据并讲清限制。</p></div></li></ol></div>
-<div class="card"><div class="kicker">随机提问 / 每人都需能回答</div><div class="qa"><h3>哈希不一致就证明造假吗？</h3><p>不能。摘要比较的是字节，重存或扫描也会改变字节；它不证明获奖事实或持有人身份。</p></div><div class="qa"><h3>机构停用，为什么还有“有效”？</h3><p>停用阻止新的业务操作；历史凭证是否有效要逐张判断。</p></div><div class="qa"><h3>三钱包等于三家机构吗？</h3><p>不等于。它们在同一设备上，仅验证 2/3 阈值和权限逻辑。</p></div><div class="source-row"><a href="../ProofPass_跨校证书核验实验室.html" target="_blank" rel="noopener">主网页 / 文件指纹 ↗</a><a href="demo-script.txt" target="_blank" rel="noopener">完整排练讲稿 ↗</a></div><p style="font-size:12px;margin-top:13px">主流程离线可做，不依赖现场 RPC 或发交易。可选联网复查用 :8080/upgrade/；失败即回到历史报告。:8081 是本机临时链。</p></div></div>
-<div class="bottom"><span>团队现场取证：成员亲自演示文件指纹、核对报告日期；联网复查另留查询日期。身份与拍摄同意由团队核实。</span><span>现场不必重新签发或撤销。</span></div>
+<p class="topic">四例查询 · 虚构练习材料</p><h2 id="title-5">内容匹配之后，还要查登记状态。</h2>
+<div class="card"><p>2026-12-12 18:42:29–18:42:35（北京时间） · Sepolia 区块 12321814</p><ol><li><a href="samples/01-control.json" download>独立对照</a> · 内容匹配 · 登记有效 · 通过</li><li><a href="samples/02-title-edited.json" download>人工负例，仅改标题</a> · 内容不匹配 · 登记有效 · 未通过</li><li><a href="samples/03-original.json" download>原版</a> · 内容匹配 · 登记已被更正版替代 · 未通过</li><li><a href="samples/04-corrected.json" download>更正版</a> · 内容匹配 · 登记已撤销 · 未通过</li></ol>
+<p>先用<a href="../ProofPass_跨校证书核验实验室.html#hashlab">文件指纹</a>比较同一文件和改单标点文件，再导入四例。现场查询超过 5 秒时用本页结果并读出日期和区块。</p>
+<p><a href="samples/index.json">四例样本与来源</a>　<a href="../evidence/sepolia-v3-four-case-2026-12-12.json">19:12 四份重查报告</a>　<a href="demo-script.txt">三分钟讲稿</a></p></div>
 </section>
 <section class="slide" id="slide-6" aria-labelledby="title-6" hidden>
 <div class="topline"><span class="brand">Proof<b>Pass</b></span><span>结论与下一步 / 06</span></div>
 <p class="topic">适用边界</p><h2 id="title-6">已证明状态流程能运行，<br><span class="accent">尚未证明真实场景更高效。</span></h2>
-<div class="grid two" style="margin-top:22px"><div class="card"><div class="kicker">已完成 / 技术证据</div><ul class="checklist"><li><span>✓</span>公共测试网升级部署与治理、业务链路。</li><li><span>✓</span>三份凭证包的独立浏览器核验与报告。</li><li><span>✓</span>更正关联、轮换后历史追溯、停用与定向撤销。</li></ul><div class="callout" style="font-size:15px;margin-bottom:0">浏览器隔离仍使用同一 PublicNode RPC；不是独立 RPC 共识验证，也不是生产安全审计。</div></div>
+<div class="grid two" style="margin-top:22px"><div class="card"><div class="kicker">已完成 / 技术证据</div><ul class="checklist"><li><span>✓</span>公共测试网升级部署与治理、业务链路。</li><li><span>✓</span>当前治理部署的四份材料只读核验。</li><li><span>✓</span>更正关联、轮换后历史追溯、停用与定向撤销。</li></ul><div class="callout" style="font-size:15px;margin-bottom:0">当前工作台使用双节点固定区块读取。历史部署材料保留当时的单节点复核口径。</div></div>
 <div class="card"><div class="kicker">课程需要 / 团队补齐</div><ul class="checklist"><li><span>01</span>真实三角色访谈：保留同意、日期与记录。</li><li><span>02</span>成员实际分工、自主现场材料与随机答问。</li><li><span>03</span>对照教材校对概念、引用与课程提交材料。</li></ul><div class="kicker" style="margin-top:14px;margin-bottom:6px">后续研究 / 不混作课程全部必做</div><p>参与者的三方案公平比较；持有人身份与学校接入；独立组织部署、密钥保管及治理轮换。</p></div></div>
 <div class="callout">最终选择取决于真实证据：若中心化签名库已足够，就不必为“上链”增加治理负担。</div>
 <p class="team">成员与分工：____________________________　真实访谈与现场材料：由团队自填并核实。<br>人测模拟数据不得计入真实样本；技术截图不得替代团队现场照片。</p>
-<div class="bottom"><span>材料基准：2026-11-07。仅部署交易已有 finalized 证据；业务交易最终性按各自记录，不作统一外推。</span><a href="../upgrade/升级说明.md" target="_blank" rel="noopener">完整范围与限制 ↗</a></div>
+<div class="bottom"><span>四例技术证据基准为 2026-12-12。业务交易最终性按部署证据逐笔核对。</span><a href="../upgrade/升级说明.md" target="_blank" rel="noopener">完整范围与限制 ↗</a></div>
 </section>
 </main>
-<nav class="controls" aria-label="幻灯片导航"><button id="prev" type="button" aria-label="上一页">←</button><div class="pages"><button type="button" data-slide="0" aria-label="第 1 页：问题与结论" aria-current="step">1</button><button type="button" data-slide="1" aria-label="第 2 页：流程与三方案">2</button><button type="button" data-slide="2" aria-label="第 3 页：数据与治理">3</button><button type="button" data-slide="3" aria-label="第 4 页：测试网成果">4</button><button type="button" data-slide="4" aria-label="第 5 页：现场演示">5</button><button type="button" data-slide="5" aria-label="第 6 页：边界与下一步">6</button></div><button id="next" type="button" aria-label="下一页">→</button><span class="hint">← → 翻页</span><button class="print-button" id="print" type="button">打印 6 页</button></nav>
+<nav class="controls" aria-label="幻灯片导航"><button id="prev" type="button" aria-label="上一页">←</button><div class="pages"><button type="button" data-slide="0" aria-label="第 1 页：问题与结论" aria-current="step">1</button><button type="button" data-slide="1" aria-label="第 2 页：流程与待查断点">2</button><button type="button" data-slide="2" aria-label="第 3 页：三种方案">3</button><button type="button" data-slide="3" aria-label="第 4 页：数据与治理">4</button><button type="button" data-slide="4" aria-label="第 5 页：四例现场核验">5</button><button type="button" data-slide="5" aria-label="第 6 页：边界与下一步">6</button></div><button id="next" type="button" aria-label="下一页">→</button><span class="hint">← → 翻页</span><button class="print-button" id="print" type="button">打印 6 页</button></nav>
 <p class="sr-only" id="announcement" role="status" aria-live="polite"></p>
 <script>
 (()=>{'use strict';const slides=Array.from(document.querySelectorAll('.slide'));const tabs=Array.from(document.querySelectorAll('[data-slide]'));const prev=document.getElementById('prev');const next=document.getElementById('next');let current=0;function show(index,updateHash=true){current=Math.max(0,Math.min(slides.length-1,index));slides.forEach((slide,i)=>{slide.hidden=i!==current;});tabs.forEach((tab,i)=>{if(i===current)tab.setAttribute('aria-current','step');else tab.removeAttribute('aria-current');});prev.disabled=current===0;next.disabled=current===slides.length-1;document.getElementById('announcement').textContent=`第 ${current+1} 页，共 ${slides.length} 页。${slides[current].querySelector('h1,h2').textContent}`;if(updateHash)history.replaceState(null,'',`#slide-${current+1}`);window.scrollTo({top:0,behavior:'instant'});}function fromHash(){const match=location.hash.match(/^#slide-([1-6])$/);show(match?Number(match[1])-1:0,false);}tabs.forEach(tab=>tab.addEventListener('click',()=>show(Number(tab.dataset.slide))));prev.addEventListener('click',()=>show(current-1));next.addEventListener('click',()=>show(current+1));document.getElementById('print').addEventListener('click',()=>window.print());document.addEventListener('keydown',event=>{if(event.altKey||event.ctrlKey||event.metaKey||event.target.closest('input,textarea,select,[contenteditable="true"]'))return;let target;if(event.key==='ArrowRight')target=current+1;else if(event.key==='ArrowLeft')target=current-1;else if(event.key==='Home')target=0;else if(event.key==='End')target=slides.length-1;else return;event.preventDefault();show(target);});window.addEventListener('hashchange',fromHash);fromHash();})();

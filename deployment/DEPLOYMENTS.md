@@ -57,3 +57,7 @@ node scripts/verify-upgrade-deployment.mjs https://ethereum-sepolia.publicnode.c
 - v1 源码与产物（冻结，勿改）：`deployment/sepolia-registry/`（基础版）、`deployment/upgrade-sepolia/`（升级版）。
 - 当前源码编译产物：`artifacts/`、`chain/abi.json`、`upgrade/abi.json`。
 - 证据哈希清单：`evidence/manifest.json`（`npm run evidence:verify` 校验）。
+
+## 课程四例技术复核（2026-12-12）
+
+当日本地基线提交为 `fc1ec06`，治理合约 v3 保持上述 Sepolia 地址。四份测试包使用凭证格式 v3。北京时间 19:12，最新版候选工作台在 Chromium 无钱包重新导入四例，分别查询区块 12321949 和 12321950。报告与版本关联见[四例导出](../evidence/sepolia-v3-four-case-2026-12-12.json)。报告中的前端实现为本地候选代码。

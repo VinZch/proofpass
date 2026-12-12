@@ -1,0 +1,16 @@
+{
+  "payload": {
+    "schemaVersion": 3,
+    "chainId": 11155111,
+    "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+    "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+    "credentialId": "0xd3c01b929e36b98255dfcbabac2c8a823c8ef00c921937dad3d15e89d23330f8",
+    "title": "TEST ONLY · 治理版独立有效对照（修改）",
+    "holderRef": "TEST ONLY · 虚构持有人 A",
+    "validUntil": 1798896000,
+    "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+    "keyEpoch": 1,
+    "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "salt": "0x0d9a46547c3a048d2a4b81fc63cf2a3163cef3c10ca70c41dcd7e22d069787b5"
+}

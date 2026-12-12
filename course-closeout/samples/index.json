@@ -1,0 +1,63 @@
+{
+  "evidenceDate": "2026-12-12T18:42:29+08:00",
+  "observedBlock": 12321814,
+  "synthetic": true,
+  "samples": [
+    {
+      "filename": "01-control.json",
+      "source": "evidence/sepolia-v3-business-acceptance.json",
+      "sourceKey": "control",
+      "chainId": 11155111,
+      "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+      "schemaVersion": 3,
+      "credentialId": "0xd3c01b929e36b98255dfcbabac2c8a823c8ef00c921937dad3d15e89d23330f8",
+      "validUntil": 1798896000,
+      "purpose": "独立对照",
+      "content": "匹配",
+      "record": "有效",
+      "sha256": "4942b0e4ae221a2cbbd9a53a349c87c0a971d210615ce0d266f1224e71826586"
+    },
+    {
+      "filename": "02-title-edited.json",
+      "source": "evidence/sepolia-v3-business-acceptance.json",
+      "sourceKey": "control",
+      "chainId": 11155111,
+      "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+      "schemaVersion": 3,
+      "credentialId": "0xd3c01b929e36b98255dfcbabac2c8a823c8ef00c921937dad3d15e89d23330f8",
+      "validUntil": 1798896000,
+      "purpose": "人工负例，仅改标题",
+      "content": "不匹配",
+      "record": "有效",
+      "sha256": "bbe3f2aa7f8b3cafd7fb6e585bfaa61794ca30be889b0801e822e413afbcfbcf"
+    },
+    {
+      "filename": "03-original.json",
+      "source": "evidence/sepolia-v3-business-acceptance.json",
+      "sourceKey": "original",
+      "chainId": 11155111,
+      "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+      "schemaVersion": 3,
+      "credentialId": "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+      "validUntil": 1798896000,
+      "purpose": "原版",
+      "content": "匹配",
+      "record": "已被更正版替代",
+      "sha256": "7bf231a1e84198af45ef740a603a48bcae61fea9b5bfc35042aaffe5350835f5"
+    },
+    {
+      "filename": "04-corrected.json",
+      "source": "evidence/sepolia-v3-business-acceptance.json",
+      "sourceKey": "corrected",
+      "chainId": 11155111,
+      "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+      "schemaVersion": 3,
+      "credentialId": "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+      "validUntil": 1798896000,
+      "purpose": "更正版",
+      "content": "匹配",
+      "record": "已撤销",
+      "sha256": "bddf309eb55fdf252f2a5a39d1a1f7541223661162e2262cbe4ef6ef50141d41"
+    }
+  ]
+}

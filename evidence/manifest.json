@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "policy": "evidence/ 只允许 scripts/evidence.mjs record 写入；测试产物写入 artifacts/test-output/。verify 会重算 sha256 并报告改动。",
-  "generatedAt": "2026-12-03T14:17:08.055Z",
+  "generatedAt": "2026-12-12T11:14:00.498Z",
   "files": {
     "browser-chain-desktop.png": {
       "sha256": "2c6312a0725b6e1f694210510915c32739cce856fe4030c0e2fe8dc45e50d24a",
@@ -268,6 +268,13 @@
       "recordedAt": "2026-12-03T11:15:01.125Z",
       "note": "两家 Sepolia RPC 复核 v3 部署交易达到 finalized",
       "commit": "a4c6134"
+    },
+    "sepolia-v3-four-case-2026-12-12.json": {
+      "sha256": "a1e32a5b552a0c798c9c4563d1f1546cd0db4628db609ec5faed388e0c630cc2",
+      "size": 7526,
+      "recordedAt": "2026-12-12T11:14:00.481Z",
+      "note": "2026-12-12 19:12 北京时间；Chromium 无钱包逐张导入，Sepolia 固定区块 12321949–12321950；四例报告与前后关联复核通过",
+      "commit": "fc1ec06"
     },
     "sepolia-v3-governed-control-package.json": {
       "sha256": "4942b0e4ae221a2cbbd9a53a349c87c0a971d210615ce0d266f1224e71826586",

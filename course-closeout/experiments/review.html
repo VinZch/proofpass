@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProofPass 三流程对照任务</title>
+<style>
+body{font:17px/1.55 system-ui,sans-serif;max-width:52rem;padding:1rem;margin:auto}
+label,output{display:block;margin:.8rem 0}
+fieldset{margin:1rem 0}
+output p{margin:.4rem 0}
+</style>
+<h1>跨校证书核验对照任务</h1>
+<p>课堂虚构材料。收到材料时开始计时，处置结果由参加者在记录表单独填写。</p>
+<form id="review">
+<label>查验渠道 <select id="flow"><option value="B">中心化签名登记</option><option value="C">本机治理登记</option></select></label>
+<label>提交的凭证文件 <input type="file" id="credential" accept=".json" required></label>
+<fieldset id="central"><legend>中心化参考数据</legend>
+<label>独立可信签发方名录 <input type="file" id="issuers" accept=".json" required></label>
+<label>登记状态表 <input type="file" id="records" accept=".json" required></label>
+</fieldset>
+<button id="verify">查验</button>
+</form>
+<output id="status" role="status"></output>
+<script type="module" src="review.mjs"></script>
+</html>

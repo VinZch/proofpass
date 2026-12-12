@@ -1,0 +1,199 @@
+{
+  "mode": "Sepolia testnet, read-only Chromium imports, fictional samples",
+  "reports": [
+    {
+      "input": "01-control.json",
+      "report": {
+        "mode": "testnet",
+        "verdict": "pass",
+        "technicalPass": true,
+        "canPresent": false,
+        "reasonCodes": [],
+        "conclusion": "凭证内容匹配，链上记录有效，签发方状态正常。",
+        "reportVersion": 2,
+        "facts": {
+          "content": "match",
+          "record": "active",
+          "institution": "enabled",
+          "key": "current",
+          "expiry": "valid",
+          "holderBinding": "unbound"
+        },
+        "status": "有效",
+        "integrity": true,
+        "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "credentialId": "0xd3c01b929e36b98255dfcbabac2c8a823c8ef00c921937dad3d15e89d23330f8",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "keyEpoch": 1,
+        "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "institutionEnabled": true,
+        "currentEpoch": 1,
+        "validUntil": 1798896000,
+        "registeredAt": 1796304780,
+        "revokedAt": 0,
+        "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "replacedBy": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "revocationKind": 0,
+        "reasonHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "holder": "未验证",
+        "school": "未审批",
+        "query": {
+          "mode": "testnet",
+          "chainId": 11155111,
+          "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+          "blockNumber": 12321949,
+          "blockHash": "0xd8f6bac69b32b6aacb46a6435d7da904971838ad300a7ee9291e1b7ffce180f1",
+          "blockTimestamp": 1797073920,
+          "at": "2026-12-12T11:12:12.195Z"
+        }
+      }
+    },
+    {
+      "input": "02-title-edited.json",
+      "report": {
+        "mode": "testnet",
+        "verdict": "fail",
+        "technicalPass": false,
+        "canPresent": false,
+        "reasonCodes": [
+          "CONTENT_MISMATCH"
+        ],
+        "conclusion": "凭证内容与登记不匹配。",
+        "reportVersion": 2,
+        "facts": {
+          "content": "mismatch",
+          "record": "active",
+          "institution": "enabled",
+          "key": "current",
+          "expiry": "valid",
+          "holderBinding": "unbound"
+        },
+        "status": "有效",
+        "integrity": false,
+        "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "credentialId": "0xd3c01b929e36b98255dfcbabac2c8a823c8ef00c921937dad3d15e89d23330f8",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "keyEpoch": 1,
+        "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "institutionEnabled": true,
+        "currentEpoch": 1,
+        "validUntil": 1798896000,
+        "registeredAt": 1796304780,
+        "revokedAt": 0,
+        "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "replacedBy": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "revocationKind": 0,
+        "reasonHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "holder": "未验证",
+        "school": "未审批",
+        "query": {
+          "mode": "testnet",
+          "chainId": 11155111,
+          "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+          "blockNumber": 12321949,
+          "blockHash": "0xd8f6bac69b32b6aacb46a6435d7da904971838ad300a7ee9291e1b7ffce180f1",
+          "blockTimestamp": 1797073920,
+          "at": "2026-12-12T11:12:13.667Z"
+        }
+      }
+    },
+    {
+      "input": "03-original.json",
+      "report": {
+        "mode": "testnet",
+        "verdict": "fail",
+        "technicalPass": false,
+        "canPresent": false,
+        "reasonCodes": [
+          "REPLACED"
+        ],
+        "conclusion": "旧版已被更正版替代。",
+        "reportVersion": 2,
+        "facts": {
+          "content": "match",
+          "record": "replaced",
+          "institution": "enabled",
+          "key": "current",
+          "expiry": "valid",
+          "holderBinding": "unbound"
+        },
+        "status": "已被更正版替代",
+        "integrity": true,
+        "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "credentialId": "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "keyEpoch": 1,
+        "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "institutionEnabled": true,
+        "currentEpoch": 1,
+        "validUntil": 1798896000,
+        "registeredAt": 1796304720,
+        "revokedAt": 1796304744,
+        "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "replacedBy": "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+        "revocationKind": 2,
+        "reasonHash": "0x6898185c7724fe3a8b87faecaa0668be3dfa934b7d2a6111cddaf8441d9ebcb6",
+        "holder": "未验证",
+        "school": "未审批",
+        "query": {
+          "mode": "testnet",
+          "chainId": 11155111,
+          "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+          "blockNumber": 12321950,
+          "blockHash": "0xf05b0f14eb8a673831b8f4585f87aa29f725a85374f7b75da69665ec3b3220db",
+          "blockTimestamp": 1797073932,
+          "at": "2026-12-12T11:12:15.054Z"
+        }
+      }
+    },
+    {
+      "input": "04-corrected.json",
+      "report": {
+        "mode": "testnet",
+        "verdict": "fail",
+        "technicalPass": false,
+        "canPresent": false,
+        "reasonCodes": [
+          "REVOKED"
+        ],
+        "conclusion": "已撤销。",
+        "reportVersion": 2,
+        "facts": {
+          "content": "match",
+          "record": "revoked",
+          "institution": "enabled",
+          "key": "current",
+          "expiry": "valid",
+          "holderBinding": "unbound"
+        },
+        "status": "已撤销",
+        "integrity": true,
+        "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "credentialId": "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "keyEpoch": 1,
+        "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "institutionEnabled": true,
+        "currentEpoch": 1,
+        "validUntil": 1798896000,
+        "registeredAt": 1796304744,
+        "revokedAt": 1796304816,
+        "previousId": "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+        "replacedBy": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "revocationKind": 1,
+        "reasonHash": "0x0aaf2f0db39e0d7c88332382187834657b739dba5d5e853c92747f71d6378ac5",
+        "holder": "未验证",
+        "school": "未审批",
+        "query": {
+          "mode": "testnet",
+          "chainId": 11155111,
+          "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+          "blockNumber": 12321950,
+          "blockHash": "0xf05b0f14eb8a673831b8f4585f87aa29f725a85374f7b75da69665ec3b3220db",
+          "blockTimestamp": 1797073932,
+          "at": "2026-12-12T11:12:16.506Z"
+        }
+      }
+    }
+  ]
+}

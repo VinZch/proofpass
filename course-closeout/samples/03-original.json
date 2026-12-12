@@ -1,0 +1,16 @@
+{
+  "payload": {
+    "schemaVersion": 3,
+    "chainId": 11155111,
+    "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+    "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+    "credentialId": "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+    "title": "TEST ONLY · 治理版技能凭证原版",
+    "holderRef": "TEST ONLY · 虚构持有人 A",
+    "validUntil": 1798896000,
+    "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+    "keyEpoch": 1,
+    "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "salt": "0xc21d2b403c4a1e21131e94ed0142e7846c655dd742b876a1ecf085ba44d1b7f1"
+}
