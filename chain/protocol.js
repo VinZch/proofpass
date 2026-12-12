@@ -1,5 +1,6 @@
 // @ts-check
-import { saltedHash, verificationVerdict } from '../shared/commitment.js';
+import { saltedHash } from '../shared/commitment.js';
+import { decideVerification } from '../shared/decision.js';
 // Protocol v2: restricted JSON schema; lexicographic UTF-16 keys, no floats or Unicode normalization.
 /** @param {unknown} value @returns {string} */
 export function canonical(value) {
@@ -59,13 +60,19 @@ export function validatePackage(pkg, config) {
   for (const key of ['title', 'category', 'level', 'holderRef'])
     if (typeof p[key] !== 'string' || p[key].length < 1 || p[key].length > 200)
       throw new Error('字段长度错误：' + key);
-  canonical(p);
+  if (Object.values(p).some((value) => typeof value === 'string' && !value.isWellFormed()))
+    throw new Error('无效 Unicode 字符');
   return p;
 }
 /** @param {BasePackage} pkg @param {RegistryConfig} config */
+export async function preparePackage(pkg, config) {
+  const payload = validatePackage(pkg, config);
+  const digest = await saltedHash('ProofPass:v2:', pkg.salt, canonical(payload));
+  return { payload, digest };
+}
+/** @param {BasePackage} pkg @param {RegistryConfig} config */
 export async function commitment(pkg, config) {
-  validatePackage(pkg, config);
-  return saltedHash('ProofPass:v2:', pkg.salt, canonical(pkg.payload));
+  return (await preparePackage(pkg, config)).digest;
 }
 /**
  * @param {BasePackage} pkg
@@ -73,25 +80,56 @@ export async function commitment(pkg, config) {
  * @param {RegistryConfig} config
  */
 export async function verifyPackage(pkg, adapter, config) {
-  const p = validatePackage(pkg, config),
-    digest = await commitment(pkg, config);
+  const { payload: p, digest } = await preparePackage(pkg, config);
   const record = await adapter.getRecord(p.issuer, p.credentialId);
   const integrity =
     record.exists && record.commitment === digest && record.validUntil === p.validUntil;
-  const status = !record.exists
-    ? '未登记'
-    : record.revoked
-      ? '已撤销'
-      : record.validUntil <= record.blockTimestamp
-        ? '已过期'
-        : 'Active';
-  const warnings =
-    record.issuerEnabled === true
-      ? []
-      : [record.issuerEnabled === false ? '签发方已停用' : '签发方启用状态待确认'];
-  const verdict = verificationVerdict({ integrity, active: status === 'Active', status, warnings });
+  /** @type {import('../shared/types.js').VerificationFacts} */
+  const facts = {
+    content: !record.exists ? 'unavailable' : integrity ? 'match' : 'mismatch',
+    record:
+      record.exists === false
+        ? 'absent'
+        : record.exists !== true
+          ? 'unknown'
+          : record.revoked === true
+            ? 'revoked'
+            : record.revoked === false
+              ? 'active'
+              : 'unknown',
+    institution:
+      !record.exists || typeof record.issuerEnabled !== 'boolean'
+        ? 'unknown'
+        : record.issuerEnabled
+          ? 'enabled'
+          : 'disabled',
+    key: 'not_applicable',
+    expiry:
+      !record.exists ||
+      !Number.isSafeInteger(record.validUntil) ||
+      !Number.isSafeInteger(record.blockTimestamp) ||
+      record.validUntil <= 0 ||
+      record.blockTimestamp <= 0
+        ? 'unknown'
+        : record.validUntil <= record.blockTimestamp
+          ? 'expired'
+          : 'valid',
+    holderBinding: 'unbound',
+  };
+  const status =
+    facts.record === 'absent'
+      ? '未登记'
+      : facts.record === 'revoked'
+        ? '已撤销'
+        : facts.expiry === 'expired'
+          ? '已过期'
+          : facts.record === 'unknown' || facts.expiry === 'unknown'
+            ? '记录状态异常'
+            : 'Active';
   return {
-    ...verdict,
+    ...decideVerification(facts),
+    reportVersion: /** @type {const} */ (2),
+    facts,
     issuerEnabled: record.issuerEnabled,
     revokedAt: record.revokedAt ?? null,
     source: record.exists
@@ -110,6 +148,6 @@ export async function verifyPackage(pkg, adapter, config) {
     issuer: p.issuer,
     credentialId: p.credentialId,
     commitment: digest,
-    query: record.query,
+    query: { ...record.query, blockTimestamp: record.blockTimestamp },
   };
 }

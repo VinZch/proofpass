@@ -1,3 +1,7 @@
+import { bindBatchPanel } from '../upgrade/batch.js';
+import { createGovernanceController } from '../upgrade/governance.js';
+import { createIssuanceController } from '../upgrade/issuance.js';
+import { createVerificationController } from '../upgrade/verification.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -85,6 +89,13 @@ function verification() {
     verdict: 'pass',
     status: '有效',
     integrity: true,
+    facts: {
+      content: 'match',
+      record: 'active',
+      institution: 'enabled',
+      key: 'current',
+      expiry: 'valid',
+    },
     keyEpoch: 7,
     institutionEnabled: true,
     holder: '未验证',
@@ -350,6 +361,9 @@ async function boot({ storage = memoryStorage(), overrides = {} } = {}) {
     history: { replaceState() {} },
   };
   const location = { hostname: '127.0.0.1', origin: 'http://127.0.0.1:8080', hash: '' };
+  FakeAdapter.prototype.institution = function (org) {
+    return this.snapshot(org);
+  };
   const context = vm.createContext({
     document: ui.document,
     window,
@@ -389,6 +403,10 @@ async function boot({ storage = memoryStorage(), overrides = {} } = {}) {
     },
     GovernedAdapter: FakeAdapter,
     recordStatus,
+    createGovernanceController,
+    createIssuanceController,
+    bindBatchPanel,
+    createVerificationController,
     saltedHash,
     orgAddressBook: () => ({ read: () => [] }),
     walletDiscovery: () => async () => wallet,
@@ -851,8 +869,10 @@ test('升级 UI：处理提案不要求填写无关机构，也不刷新其他�
       ui.input('institution', current);
       await ui.click('read-proposal');
       const reads = ui.calls.filter((c) => c.method === 'snapshot').length;
-      ui.behavior.send = async () => ({ transactionHash: HASH });
-      ui.behavior.proposal = async () => ({ ...proposal(), alreadyApproved: true, approvals: 2 });
+      ui.behavior.send = async () => {
+        ui.behavior.proposal = async () => ({ ...proposal(), alreadyApproved: true, approvals: 2 });
+        return { transactionHash: HASH };
+      };
       await ui.click('approve');
       assert.equal(ui.calls.filter((c) => c.method === 'send').length, 1);
       assert.equal(ui.calls.filter((c) => c.method === 'snapshot').length, reads);
@@ -878,4 +898,31 @@ test('升级 UI：签发回执已确认时，自动核验失败不会改写签�
   assert.equal(ui.get('download').disabled, false);
   assert.equal(ui.get('report').disabled, true);
   assert.equal(ui.calls.filter((entry) => entry.method === 'send').length, 1);
+});
+
+test('A newer verification survives the older request failing afterward', async () => {
+  const ui = await boot();
+  await ui.importPackage();
+  const pending = deferred();
+  ui.behavior.verify = () => pending.promise;
+  const checking = ui.click('verify');
+  await microtasks();
+  ui.behavior.verify = async () => verification();
+  await ui.click('verify');
+  const notice = ui.get('status').textContent;
+  pending.reject(new Error('RPC timeout in obsolete request'));
+  await checking;
+  assert.equal(ui.get('status').textContent, notice);
+  assert.equal(ui.get('report').disabled, false);
+});
+
+test('Proposal changes before approval require fresh confirmation and prevent sending', async () => {
+  const ui = await boot();
+  await ui.click('connect');
+  await ui.click('read-proposal');
+  ui.behavior.proposal = async () => ({ ...proposal(), executed: true, approvals: 2 });
+  await ui.click('approve');
+  assert.equal(ui.calls.filter((call) => call.method === 'send').length, 0);
+  assert.equal(ui.get('approve').disabled, true);
+  assert.match(ui.get('status').textContent, /重新确认/);
 });

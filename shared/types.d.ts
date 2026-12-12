@@ -21,12 +21,14 @@ export interface BasePayload extends CredentialPayload {
   level: string;
 }
 
-export interface GovernedPayload extends CredentialPayload {
+interface GovernedFields extends CredentialPayload {
   institution: string;
   keyEpoch: number;
   previousId: string;
-  holderAddress?: string;
 }
+
+export type GovernedPayload = GovernedFields &
+  ({ schemaVersion: 3; holderAddress?: never } | { schemaVersion: 4; holderAddress: string });
 
 export interface CredentialPackage<P extends CredentialPayload = CredentialPayload> {
   payload: P;
@@ -81,4 +83,39 @@ declare global {
   interface Window {
     ethereum?: WalletProvider;
   }
+}
+
+export type VerificationFacts = {
+  content: 'match' | 'mismatch' | 'unavailable';
+  record: 'absent' | 'active' | 'replaced' | 'revoked' | 'emergency_revoked' | 'unknown';
+  institution: 'enabled' | 'disabled' | 'unknown';
+  key: 'current' | 'rotated' | 'compromised' | 'not_applicable' | 'unknown';
+  expiry: 'valid' | 'expired' | 'unknown';
+  holderBinding: 'unbound' | 'wallet';
+};
+
+export interface Decision {
+  verdict: 'pass' | 'warning' | 'fail';
+  reasonCodes: string[];
+  technicalPass: boolean;
+  canPresent: boolean;
+  conclusion: string;
+}
+
+export interface VerificationReport extends Decision {
+  reportVersion: 2;
+  facts: VerificationFacts;
+  query: Query & { blockTimestamp: number };
+}
+
+export type VerificationOutcome =
+  | { kind: 'invalid_input'; code: string }
+  | { kind: 'unavailable'; code: string; retryable: boolean }
+  | { kind: 'evaluated'; report: VerificationReport };
+
+export interface ReadContext {
+  reference: { blockHash: string; requireCanonical: true };
+  query: Query & { blockTimestamp: number };
+  signal?: AbortSignal;
+  read<T>(key: string, operation: () => Promise<T>): Promise<T>;
 }

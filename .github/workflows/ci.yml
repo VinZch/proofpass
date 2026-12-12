@@ -4,12 +4,13 @@ on:
     branches: [source]
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -27,8 +28,10 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run test:coverage
+      - run: npm run test:coverage:workbench
       - run: npm run check:artifacts
       - run: npm run evidence:verify
+      - run: python3 scripts/build-evidence-showcase.py --check
   browser:
     name: 浏览器端到端
     # Playwright 1.56.1 provides Chromium and dependency mappings for Ubuntu 24.04.

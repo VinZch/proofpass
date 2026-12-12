@@ -88,6 +88,14 @@ async function checkHolderPresentation(browser, verifier, origin, credential, ho
   }
 }
 
+async function closeProposalDetails(page) {
+  const drawer = page.locator('#proposal-drawer');
+  await drawer.waitFor({ state: 'visible' });
+  await page.locator('#close-proposal-drawer').click();
+  await drawer.waitFor({ state: 'hidden' });
+  await page.locator('#proposal-drawer-backdrop').waitFor({ state: 'hidden' });
+}
+
 export async function checkUpgradeBrowser(suppliedBrowser) {
   const demo = await startDemo(0);
   let browser;
@@ -113,7 +121,11 @@ export async function checkUpgradeBrowser(suppliedBrowser) {
     const click = async (id) => {
       await page.click('#' + id);
       if (['issue', 'propose', 'approve', 'cancel', 'revoke'].includes(id))
-        await page.getByRole('dialog').getByRole('button', { name: '确认' }).click();
+        await page.locator('dialog[open]').getByRole('button', { name: '确认' }).click();
+      if (id === 'read-proposal') await page.locator('#proposal-summary > strong').waitFor();
+      if (id === 'verify') await page.locator('#verdict[data-verdict]').waitFor();
+      if (['query', 'previous', 'next'].includes(id))
+        await page.locator('#history-result > dl').waitFor();
       await idle();
       ok(
         id + ' 操作未报错',
@@ -179,9 +191,19 @@ export async function checkUpgradeBrowser(suppliedBrowser) {
     await page.fill('#reason', 'TEST ONLY 正常密钥轮换');
     await click('propose');
     ok('一票时执行按钮不可用', await page.locator('#execute').isDisabled());
+    const rotationProposal = await page.inputValue('#proposal-id');
+    assert.match(await page.locator('#proposal-summary').textContent(), /1 \/ 2/);
+    assert.equal(await page.locator('#approve').isDisabled(), true);
+    await closeProposalDetails(page);
     await account(1);
     await click('read-proposal');
+    assert.match(
+      await page.locator('#proposal-summary').textContent(),
+      new RegExp('#' + rotationProposal),
+    );
     await click('approve');
+    assert.match(await page.locator('#proposal-summary').textContent(), /已执行/);
+    await closeProposalDetails(page);
     await page.screenshot({
       path: testOutputPath('upgrade-browser-governance.png'),
       fullPage: true,
@@ -203,16 +225,36 @@ export async function checkUpgradeBrowser(suppliedBrowser) {
     await page.selectOption('#enabled', 'false');
     await page.fill('#reason', 'TEST ONLY 停用');
     await click('propose');
+    const disableProposal = await page.inputValue('#proposal-id');
+    assert.match(await page.locator('#proposal-summary').textContent(), /1 \/ 2/);
+    assert.equal(await page.locator('#approve').isDisabled(), true);
+    await closeProposalDetails(page);
     await account(1);
     await click('read-proposal');
+    assert.match(
+      await page.locator('#proposal-summary').textContent(),
+      new RegExp('#' + disableProposal),
+    );
     await click('approve');
+    assert.match(await page.locator('#proposal-summary').textContent(), /已执行/);
+    await closeProposalDetails(page);
     await page.selectOption('#action', '3');
     await page.fill('#emergency-id', next.payload.credentialId);
     await page.fill('#reason', 'TEST ONLY 紧急撤销');
     await click('propose');
+    const emergencyProposal = await page.inputValue('#proposal-id');
+    assert.match(await page.locator('#proposal-summary').textContent(), /1 \/ 2/);
+    assert.equal(await page.locator('#approve').isDisabled(), true);
+    await closeProposalDetails(page);
     await account(0);
     await click('read-proposal');
+    assert.match(
+      await page.locator('#proposal-summary').textContent(),
+      new RegExp('#' + emergencyProposal),
+    );
     await click('approve');
+    assert.match(await page.locator('#proposal-summary').textContent(), /已执行/);
+    await closeProposalDetails(page);
     const second = await browser.newContext({ viewport: { width: 1280, height: 1000 } }),
       review = await second.newPage();
     review.on('pageerror', (e) => errors.push(e.message));
@@ -252,6 +294,16 @@ export async function checkUpgradeBrowser(suppliedBrowser) {
     await page.screenshot({ path: testOutputPath('upgrade-browser-mobile.png'), fullPage: true });
     ok(
       '390px 页面没有横向溢出',
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    );
+    await page.setViewportSize({ width: 320, height: 720 });
+    ok(
+      '320px 核验页无横向溢出',
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    );
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    ok(
+      '1440px 核验页无横向溢出',
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     );
     const pending = await context.newPage();

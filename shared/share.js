@@ -37,6 +37,8 @@ export async function sharePackage(pkg) {
   dialog.setAttribute('aria-label', '分享核验链接');
   const warning = document.createElement('p');
   warning.textContent = '链接和二维码含有完整凭证内容及盐值，请只发给你授权的核验方。';
+  const dataFields = document.createElement('p');
+  dataFields.textContent = '所含字段：' + [...Object.keys(pkg.payload), 'salt'].join('、');
   const label = document.createElement('label');
   label.textContent = '核验链接';
   const input = document.createElement('input');
@@ -58,7 +60,7 @@ export async function sharePackage(pkg) {
   const close = document.createElement('button');
   close.textContent = '关闭';
   close.onclick = () => dialog.close();
-  dialog.append(warning, label, copy, qr, close);
+  dialog.append(warning, dataFields, label, copy, qr, close);
   document.body.append(dialog);
   const trigger = document.activeElement;
   dialog.addEventListener(

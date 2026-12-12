@@ -57,6 +57,8 @@ async function setup() {
     keyEpoch: 1,
     previousId: ZERO,
     revocationKind: 0,
+    registeredAt: time,
+    replacedBy: ZERO,
   };
   const adapter = {
     snapshot: async () => ({

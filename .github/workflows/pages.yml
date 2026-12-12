@@ -4,6 +4,10 @@ on:
     branches: [source]
     paths:
       - '.github/workflows/pages.yml'
+      - '.github/workflows/ci.yml'
+      - 'tests/**'
+      - 'contracts/**'
+      - 'package*.json'
       - 'scripts/build-public-site.py'
       - 'deployment/README-public.md'
       - 'upgrade/**'
@@ -13,15 +17,22 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: proofpass-pages
   cancel-in-progress: false
 
 jobs:
+  verify-release:
+    if: github.ref_name == 'source'
+    uses: ./.github/workflows/ci.yml
+
   publish:
+    needs: verify-release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     if: github.ref_name == 'source'
     runs-on: ubuntu-latest
     environment:

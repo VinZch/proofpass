@@ -1,4 +1,5 @@
 // @ts-check
+import { decideVerification } from './decision.js';
 /** @param {string} prefix @param {string} salt @param {string} text */
 export async function saltedHash(prefix, salt, text) {
   const encode = new TextEncoder();
@@ -20,24 +21,21 @@ export async function saltedHash(prefix, salt, text) {
  * @returns {{verdict: 'pass' | 'warning' | 'fail', technicalPass: boolean, conclusion: string}}
  */
 export function verificationVerdict({ integrity, active, status, warnings = [] }) {
-  if (!active || !integrity)
-    return {
-      verdict: 'fail',
-      technicalPass: false,
-      conclusion:
-        [!active ? status : '', !integrity ? '凭证内容与登记不匹配' : '']
+  const { verdict, technicalPass, conclusion } = decideVerification({
+    content: integrity ? 'match' : 'mismatch',
+    record: active ? 'active' : 'unknown',
+    institution: warnings.length ? 'disabled' : 'enabled',
+    key: 'not_applicable',
+    expiry: 'valid',
+    holderBinding: 'unbound',
+  });
+  const legacyConclusion =
+    verdict === 'fail'
+      ? [!active ? status : '', !integrity ? '凭证内容与登记不匹配' : '']
           .filter(Boolean)
-          .join('。') + '。',
-    };
-  if (warnings.length)
-    return {
-      verdict: 'warning',
-      technicalPass: false,
-      conclusion: warnings.join('。') + '。建议联系签发机构确认。',
-    };
-  return {
-    verdict: 'pass',
-    technicalPass: true,
-    conclusion: '凭证内容匹配，链上记录有效，签发方状态正常。',
-  };
+          .join('。') + '。'
+      : verdict === 'warning'
+        ? warnings.join('。') + '。建议联系签发机构确认。'
+        : conclusion;
+  return { verdict, technicalPass, conclusion: legacyConclusion };
 }

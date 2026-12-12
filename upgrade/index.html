@@ -473,6 +473,20 @@
                 </article>
               </div>
 
+              <details class="panel-disclosure" id="batch-panel">
+                <summary>批量只读查询</summary>
+                <p>选择最多 100 份 JSON 凭证，按同一查询区块核验。</p>
+                <label for="batch-files">凭证文件</label>
+                <input id="batch-files" type="file" accept=".json,application/json" multiple />
+                <button id="batch-start" type="button">查询批次</button>
+                <button id="batch-cancel" type="button" disabled>取消查询</button>
+                <button id="batch-report" type="button" disabled>下载批次结果</button>
+                <pre
+                  id="batch-result"
+                  role="status"
+                  style="white-space: pre-wrap; overflow-wrap: anywhere"
+                ></pre>
+              </details>
               <details id="holder-proof" class="panel-disclosure" hidden>
                 <summary>
                   <span class="disclosure-title">
@@ -837,6 +851,7 @@
               <div id="proposal-drawer-backdrop" class="drawer-backdrop" hidden></div>
               <aside
                 id="proposal-drawer"
+                tabindex="-1"
                 class="proposal-drawer"
                 aria-label="提案详情抽屉"
                 aria-hidden="true"

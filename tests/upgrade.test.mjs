@@ -272,3 +272,28 @@ test('密钥失陷期限和单证撤销可以与机构停用并行', async () =>
     await f.close();
   }
 });
+
+test('Historical governance packages and mismatched chain/deployment fail before any RPC', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const read = async (name) => JSON.parse(await readFile(new URL(name, import.meta.url), 'utf8'));
+  const config = await read('../upgrade/config.json');
+  const historicalNames = ['original', 'corrected', 'key2'];
+  const historical = await Promise.all(
+    historicalNames.map((name) => read(`../evidence/upgrade-sepolia-${name}-package.json`)),
+  );
+  const current = await read('../evidence/sepolia-v3-governed-control-package.json');
+  const invalid = [
+    ...historical,
+    { ...current, payload: { ...current.payload, chainId: 31337 } },
+    { ...current, payload: { ...current.payload, registryAddress: '0x' + '7'.repeat(40) } },
+  ];
+  let reads = 0;
+  const adapter = {
+    snapshot: async () => {
+      reads++;
+    },
+  };
+  for (const input of invalid)
+    await assert.rejects(verifyPackage(input, adapter, config), /不匹配/);
+  assert.equal(reads, 0);
+});

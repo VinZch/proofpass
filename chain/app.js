@@ -227,7 +227,10 @@ async function verify() {
     report = result;
     resultExpires = Date.now() + 60000;
     renderVerdict($('result'), result, [
-      ['内容', result.integrity],
+      [
+        '内容',
+        { match: '匹配', mismatch: '不匹配', unavailable: '无可比记录' }[result.facts.content],
+      ],
       ['记录', result.status === 'Active' ? '有效' : result.status],
       ['查询区块', result.query.blockNumber],
     ]);
@@ -298,7 +301,11 @@ $('open-link').onclick = () =>
 $('verify').onclick = () => run($('verify'), verify);
 $('export').onclick = () => pkg && downloadJson(fileName(pkg, !pkg.receipt), pkg);
 $('share').onclick = () => pkg && sharePackage(pkg);
-$('report').onclick = () => report && downloadJson('ProofPass-verification.json', report);
+$('report').onclick = () => {
+  if (Date.now() >= resultExpires || navigator.onLine === false)
+    return invalidate('查询已失效，请查询最新链上状态。');
+  if (report) downloadJson('ProofPass-verification.json', report);
+};
 $('lookup').onclick = () =>
   run($('lookup'), async () => {
     const result = $('lookup-result');

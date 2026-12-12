@@ -95,8 +95,7 @@ export async function createHolderChallenge(pkg, adapter, config, audience, purp
   if (!validText(audience) || !validText(purpose))
     throw new Error('请填写接收学校和用途，各限 120 字。');
   const result = await verifyPackage(pkg, adapter, config);
-  if (!result.integrity || result.status !== '有效')
-    throw new Error('当前凭证无法发起持有人挑战。');
+  if (!result.canPresent) throw new Error('当前凭证无法发起持有人挑战。');
   const credentialCommitment = await commitment(pkg, config);
   const now = verifier?.now ?? nowSeconds;
   return withChallengeStore((storage) => {
@@ -152,8 +151,7 @@ export async function acceptHolderPresentation(pkg, proof, adapter, config, veri
   const typed = await matchChallenge(pkg, challenge, config, now());
   const signer = verifyHolderSignature(typed, proof.signature);
   const report = await verifyPackage(pkg, adapter, config);
-  if (!report.integrity || report.status !== '有效')
-    throw new Error('当前凭证无法接受持有人出示。');
+  if (!report.canPresent) throw new Error('当前凭证无法接受持有人出示。');
   const key = storagePrefix + challenge.nonce;
   const challengeHash = fingerprint(typed);
   const value = `${challenge.expiresAt}:${challengeHash}`;

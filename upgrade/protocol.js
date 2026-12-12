@@ -1,5 +1,6 @@
 // @ts-check
-import { saltedHash, verificationVerdict } from '../shared/commitment.js';
+import { saltedHash } from '../shared/commitment.js';
+import { decideVerification } from '../shared/decision.js';
 import { canonical, is32, isAddress } from '../chain/protocol.js';
 export const ZERO = '0x' + '0'.repeat(64);
 /** @typedef {import('../shared/types.js').CredentialPackage<import('../shared/types.js').GovernedPayload>} GovernedPackage */
@@ -49,57 +50,143 @@ export function validatePackage(pkg, config) {
   for (const k of ['title', 'holderRef'])
     if (typeof p[k] !== 'string' || !p[k].length || p[k].length > 200)
       throw new Error('凭证标题与持有人代号均须填写 1 至 200 个字符。');
-  canonical(p);
+  if (Object.values(p).some((value) => typeof value === 'string' && !value.isWellFormed()))
+    throw new Error('无效 Unicode 字符');
   return p;
 }
 /** @param {GovernedPackage} pkg @param {RegistryConfig} config */
-export async function commitment(pkg, config) {
-  validatePackage(pkg, config);
-  return saltedHash(`ProofPass:v${pkg.payload.schemaVersion}:`, pkg.salt, canonical(pkg.payload));
+export async function preparePackage(pkg, config) {
+  const payload = validatePackage(pkg, config);
+  const digest = await saltedHash(
+    `ProofPass:v${payload.schemaVersion}:`,
+    pkg.salt,
+    canonical(payload),
+  );
+  return { payload, digest };
 }
-/** @param {import('../shared/types.js').Record} record @param {number} blockTimestamp */
-export function recordStatus(record, blockTimestamp, compromisedAfter = 0) {
-  if (record.commitment === ZERO) return '未登记';
-  if (record.revocationKind === 2) return '已被更正版替代';
-  if (record.revocationKind === 3) return '已紧急撤销';
-  if (record.revocationKind) return '已撤销';
-  if (compromisedAfter && record.registeredAt >= compromisedAfter) return '签发密钥在登记时已失陷';
-  if (record.validUntil <= blockTimestamp) return '已过期';
+/** @param {GovernedPackage} pkg @param {RegistryConfig} config */
+export async function commitment(pkg, config) {
+  return (await preparePackage(pkg, config)).digest;
+}
+
+const recordStates = ['active', 'revoked', 'replaced', 'emergency_revoked'];
+/** @param {number} value */
+const positiveInteger = (value) => Number.isSafeInteger(value) && value > 0;
+
+/**
+ * @param {import('../shared/types.js').Record} record
+ * @param {number} blockTimestamp
+ * @param {number} compromisedAfter
+ * @returns {Pick<import('../shared/types.js').VerificationFacts, 'record'|'expiry'> & { compromised: boolean }}
+ */
+function registeredState(record, blockTimestamp, compromisedAfter) {
+  if (record.commitment === ZERO)
+    return { record: 'absent', expiry: 'unknown', compromised: false };
+  const recordState =
+    is32(record.commitment) &&
+    positiveInteger(record.registeredAt) &&
+    isAddress(record.issuedBy) &&
+    (record.previousId === ZERO || is32(record.previousId)) &&
+    (record.replacedBy === ZERO || is32(record.replacedBy))
+      ? recordStates[record.revocationKind]
+      : undefined;
+  return {
+    record: /** @type {import('../shared/types.js').VerificationFacts['record']} */ (
+      recordState ?? 'unknown'
+    ),
+    expiry:
+      positiveInteger(record.validUntil) && positiveInteger(blockTimestamp)
+        ? record.validUntil <= blockTimestamp
+          ? 'expired'
+          : 'valid'
+        : 'unknown',
+    compromised:
+      positiveInteger(compromisedAfter) &&
+      positiveInteger(record.registeredAt) &&
+      record.registeredAt >= compromisedAfter,
+  };
+}
+
+function statusLabel({ record, key, expiry }) {
+  const labels = {
+    absent: '未登记',
+    replaced: '已被更正版替代',
+    revoked: '已撤销',
+    emergency_revoked: '已紧急撤销',
+    unknown: '记录状态异常',
+  };
+  if (record !== 'active' && record !== 'unknown') return labels[record];
+  if (key === 'compromised') return '签发密钥在登记时已失陷';
+  if (expiry === 'expired') return '已过期';
+  if (record === 'unknown' || expiry === 'unknown' || key === 'unknown') return labels.unknown;
   return '有效';
 }
+
+/** @param {import('../shared/types.js').Record} record @param {number} blockTimestamp */
+export function recordStatus(record, blockTimestamp, compromisedAfter = 0) {
+  const state = registeredState(record, blockTimestamp, compromisedAfter);
+  return statusLabel({ ...state, key: state.compromised ? 'compromised' : 'not_applicable' });
+}
+
 /**
- * @param {GovernedPackage} pkg
- * @param {{snapshot(institution: string, id: string): Promise<import('../shared/types.js').Snapshot>}} adapter
+ * @param {Awaited<ReturnType<typeof preparePackage>>} prepared
+ * @param {import('../shared/types.js').Snapshot} snapshot
  * @param {RegistryConfig} config
  */
-export async function verifyPackage(pkg, adapter, config) {
-  const p = validatePackage(pkg, config),
-    digest = await commitment(pkg, config),
-    snapshot = await adapter.snapshot(p.institution, p.credentialId),
-    r = snapshot.record;
+export function evaluateCredential({ payload: p, digest }, snapshot, config) {
+  const r = snapshot.record;
+  const org = snapshot.institution;
+  const state = registeredState(r, snapshot.query.blockTimestamp, snapshot.compromisedAfter);
+  const exists = state.record !== 'absent';
+  const knownOrg =
+    positiveInteger(org.epoch) && isAddress(org.key) && typeof org.enabled === 'boolean';
   const integrity =
+    exists &&
     r.commitment === digest &&
     r.validUntil === p.validUntil &&
     r.issuedBy === p.issuer &&
     r.keyEpoch === p.keyEpoch &&
     r.previousId === p.previousId;
-  const status = recordStatus(r, snapshot.query.blockTimestamp, snapshot.compromisedAfter);
-  const warnings = [];
-  if (!snapshot.institution.enabled) warnings.push('签发机构已停用');
-  if (p.keyEpoch < snapshot.institution.epoch) warnings.push('签发密钥已轮换');
-  const verdict = verificationVerdict({ integrity, active: status === '有效', status, warnings });
+  const knownKey =
+    knownOrg &&
+    positiveInteger(r.keyEpoch) &&
+    r.keyEpoch <= org.epoch &&
+    (r.keyEpoch === org.epoch ? r.issuedBy === org.key : r.issuedBy !== org.key) &&
+    (snapshot.compromisedAfter === undefined ||
+      snapshot.compromisedAfter === 0 ||
+      positiveInteger(snapshot.compromisedAfter));
+  /** @type {import('../shared/types.js').VerificationFacts} */
+  const facts = {
+    content: exists && is32(r.commitment) ? (integrity ? 'match' : 'mismatch') : 'unavailable',
+    record: state.record,
+    institution: !knownOrg ? 'unknown' : org.enabled ? 'enabled' : 'disabled',
+    key: state.compromised
+      ? 'compromised'
+      : !exists || !knownKey
+        ? 'unknown'
+        : r.keyEpoch < org.epoch
+          ? 'rotated'
+          : 'current',
+    expiry: state.expiry,
+    holderBinding: p.schemaVersion === 4 ? 'wallet' : 'unbound',
+  };
   return {
     mode: config.mode,
-    ...verdict,
-    status,
+    ...decideVerification(facts),
+    reportVersion: /** @type {const} */ (2),
+    facts,
+    status: statusLabel(facts),
     integrity,
     institution: p.institution,
     credentialId: p.credentialId,
-    issuer: p.issuer,
-    keyEpoch: p.keyEpoch,
-    currentKey: snapshot.institution.key,
-    institutionEnabled: snapshot.institution.enabled,
-    currentEpoch: snapshot.institution.epoch,
+    issuer: exists ? r.issuedBy : p.issuer,
+    keyEpoch: exists ? r.keyEpoch : p.keyEpoch,
+    currentKey: org.key,
+    institutionEnabled: org.enabled,
+    currentEpoch: org.epoch,
+    validUntil: exists ? r.validUntil : null,
+    registeredAt: exists ? r.registeredAt : null,
+    revokedAt: exists ? r.revokedAt : null,
     previousId: r.previousId,
     replacedBy: r.replacedBy,
     revocationKind: r.revocationKind,
@@ -108,4 +195,15 @@ export async function verifyPackage(pkg, adapter, config) {
     school: '未审批',
     query: snapshot.query,
   };
+}
+
+/**
+ * @param {GovernedPackage} pkg
+ * @param {{snapshot(institution: string, id: string): Promise<import('../shared/types.js').Snapshot>}} adapter
+ * @param {RegistryConfig} config
+ */
+export async function verifyPackage(pkg, adapter, config) {
+  const prepared = await preparePackage(pkg, config);
+  const { institution, credentialId } = prepared.payload;
+  return evaluateCredential(prepared, await adapter.snapshot(institution, credentialId), config);
 }

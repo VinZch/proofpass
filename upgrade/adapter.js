@@ -36,36 +36,47 @@ export class GovernedAdapter extends TestnetContractAdapter {
   get atomicGovernance() {
     return this.config.governanceVersion === 3;
   }
+  async readInstitutionAt(context, institution) {
+    if (!is32(institution)) throw new Error('请填写完整机构编号。');
+    return context.read(`institution:${institution}`, async () =>
+      orgPlain(await this.call('institutions', [institution], context.reference)),
+    );
+  }
+
+  async readAt(context, institution, id) {
+    if (!is32(institution) || !(is32(id) || id === ZERO))
+      throw new Error('机构编号或凭证编号格式有误，请复制并填写完整编号。');
+    const [org, r] = await Promise.all([
+      this.readInstitutionAt(context, institution),
+      context.read(`record:${institution}:${id}`, async () => {
+        const [record] = await this.call('getRecord', [institution, id], context.reference);
+        return recordPlain(record);
+      }),
+    ]);
+    const compromisedAfter =
+      this.atomicGovernance && r.commitment !== ZERO && r.keyEpoch
+        ? await context.read(`compromise:${institution}:${r.keyEpoch}`, async () =>
+            Number(
+              (
+                await this.call('compromisedAfter', [institution, r.keyEpoch], context.reference)
+              )[0],
+            ),
+          )
+        : 0;
+    return { institution: org, record: r, compromisedAfter, query: context.query };
+  }
+
   async snapshot(institution, id = ZERO) {
     if (!is32(institution) || !(is32(id) || id === ZERO))
       throw new Error('机构编号或凭证编号格式有误，请复制并填写完整编号。');
-    await this.getDeploymentInfo({ cache: true });
-    const block = await this.latestBlock(),
-      timestamp = Number(block.timestamp),
-      reference = this.blockReference(block);
-    const [org, [r]] = await Promise.all([
-      this.call('institutions', [institution], reference),
-      this.call('getRecord', [institution, id], reference),
-    ]);
-    const compromisedAfter =
-      this.atomicGovernance && r.keyEpoch
-        ? Number((await this.call('compromisedAfter', [institution, r.keyEpoch], reference))[0])
-        : 0;
-    await this.confirmBlock(block);
-    return {
-      compromisedAfter,
-      institution: orgPlain(org),
-      record: recordPlain(r),
-      query: {
-        mode: this.config.mode,
-        chainId: this.config.chainId,
-        registryAddress: this.config.registryAddress,
-        blockNumber: Number(BigInt(block.number)),
-        blockHash: block.hash,
-        blockTimestamp: timestamp,
-        at: new Date().toISOString(),
-      },
-    };
+    return this.withReadContext((context) => this.readAt(context, institution, id));
+  }
+
+  async institution(institution) {
+    return this.withReadContext(async (context) => ({
+      institution: await this.readInstitutionAt(context, institution),
+      query: context.query,
+    }));
   }
   async role(account) {
     const block = await this.latestBlock();
@@ -111,6 +122,7 @@ export class GovernedAdapter extends TestnetContractAdapter {
       reasonHash: p.reasonHash,
       revision: Number(p.revision),
       deadline,
+      blockTimestamp: Number(block.timestamp),
       approvals: Number(p.approvals),
       threshold,
       executed: p.executed,

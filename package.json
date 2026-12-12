@@ -21,7 +21,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check:artifacts": "node scripts/check-artifacts.mjs"
+    "check:artifacts": "node scripts/check-artifacts.mjs",
+    "test:coverage:workbench": "node --experimental-vm-modules --test --experimental-test-coverage --test-coverage-include=chain/adapters.js --test-coverage-include=chain/transaction.js --test-coverage-include=upgrade/adapter.js --test-coverage-include=upgrade/verification.js --test-coverage-include=upgrade/governance.js --test-coverage-include=upgrade/issuance.js --test-coverage-include=upgrade/batch.js tests/*.test.mjs"
   },
   "engines": {
     "node": ">=22 <27"
