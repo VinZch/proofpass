@@ -99,6 +99,7 @@ export async function createHolderChallenge(pkg, adapter, config, audience, purp
   const credentialCommitment = await commitment(pkg, config);
   const now = verifier?.now ?? nowSeconds;
   return withChallengeStore((storage) => {
+    verifier?.assertCurrent?.();
     const issuedAt = now();
     const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index));
     for (const key of keys) {

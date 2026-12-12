@@ -278,3 +278,91 @@ export function createVerificationController({
   }
   return { setPackage, verify, showVerification, query, importCredential };
 }
+
+export function bindPresentationForm({
+  $,
+  window,
+  config,
+  adapter,
+  local,
+  selectWallet,
+  run,
+  required,
+  invalidField,
+  presentationSession,
+  invalidateReport,
+  showVerification,
+  notify,
+  downloadJson,
+  createHolderChallenge,
+  holderSigningPayload,
+  verifyHolderSignature,
+  acceptHolderPresentation,
+}) {
+  async function readPresentationFile(id) {
+    const file = $(id).files[0];
+    if (!file || file.size > 12000) invalidField(id, '请选择小于 12 KB 的 JSON 文件。');
+    try {
+      return JSON.parse(await file.text());
+    } catch {
+      invalidField(id, '无法读取挑战或出示 JSON 文件。');
+    }
+  }
+  $('holder-create-challenge').onclick = () =>
+    run(async () => {
+      const { credential, assertCurrent } = presentationSession();
+      const challenge = await createHolderChallenge(
+        credential,
+        adapter,
+        config,
+        required('holder-audience'),
+        required('holder-purpose'),
+        { assertCurrent },
+      );
+      assertCurrent();
+      downloadJson('ProofPass-holder-challenge.json', challenge);
+      $('holder-proof-status').textContent = '挑战已下载，10 分钟内有效。请发给持有人。';
+      notify('挑战已生成。');
+    });
+  $('holder-sign').onclick = () =>
+    run(async () => {
+      const { credential, assertCurrent } = presentationSession();
+      const challenge = await readPresentationFile('holder-challenge-file');
+      const signingPayload = await holderSigningPayload(credential, challenge, config);
+      assertCurrent();
+      const signer = local ? window.ethereum : await selectWallet();
+      if (!signer) throw new Error('请连接支持 EIP-712 的持有人钱包。');
+      const [address] = await signer.request({ method: 'eth_requestAccounts' });
+      if (address?.toLowerCase() !== challenge.holder)
+        throw new Error('请切换到凭证绑定的持有人钱包。');
+      const chain = await signer.request({ method: 'eth_chainId' });
+      if (Number(BigInt(chain)) !== config.chainId)
+        throw new Error('请将持有人钱包切换至当前工作台网络。');
+      assertCurrent();
+      const signature = await signer.request({
+        method: 'eth_signTypedData_v4',
+        params: [address, JSON.stringify(signingPayload)],
+      });
+      assertCurrent();
+      verifyHolderSignature(signingPayload, signature);
+      if (challenge.expiresAt * 1000 <= Date.now())
+        throw new Error('持有人挑战已过期，请重新生成。');
+      downloadJson('ProofPass-holder-presentation.json', { version: 1, challenge, signature });
+      $('holder-proof-status').textContent = '出示文件已下载，请发给生成挑战的核验方。';
+      notify('持有人签名已完成。');
+    });
+  $('holder-accept').onclick = () =>
+    run(async () => {
+      const { credential, assertCurrent: assertCurrentPresentation } = presentationSession();
+      invalidateReport();
+      const proof = await readPresentationFile('holder-presentation-file');
+      assertCurrentPresentation();
+      const result = await acceptHolderPresentation(credential, proof, adapter, config, {
+        assertCurrent: assertCurrentPresentation,
+      });
+      assertCurrentPresentation();
+      showVerification(result);
+      $('holder-proof-status').textContent = '持有人钱包控制已验证，挑战已使用。';
+      notify('持有人出示核验通过。');
+    });
+}

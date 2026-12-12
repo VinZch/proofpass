@@ -63,17 +63,39 @@ async function checkHolderPresentation(browser, verifier, origin, credential, ho
       'eth_chainId',
       'eth_signTypedData_v4',
     ]);
-    await verifier.locator('#holder-presentation-file').setInputFiles(file('proof.json', proof));
-    await verifier.locator('#holder-accept').click();
-    await verifier.getByText('持有人钱包控制已验证，挑战已使用。', { exact: true }).waitFor();
-    const report = await download(verifier, '#report');
+    const sameOrigin = await verifier.context().newPage();
+    await sameOrigin.goto(origin + '/upgrade/');
+    await sameOrigin.locator('#startup-panel').waitFor({ state: 'hidden' });
+    await sameOrigin.locator('#import').setInputFiles(file('credential.json', credential));
+    await sameOrigin.locator('#holder-proof > summary').click();
+    const reviewers = [verifier, sameOrigin];
+    await Promise.all(
+      reviewers.map((page) =>
+        page.locator('#holder-presentation-file').setInputFiles(file('proof.json', proof)),
+      ),
+    );
+    await Promise.all(reviewers.map((page) => page.locator('#holder-accept').click()));
+    const won = '持有人钱包控制已验证，挑战已使用。';
+    const states = await Promise.all(
+      reviewers.map(async (page) => {
+        const accepted = page.getByText(won, { exact: true });
+        const replay = page.locator('#status.error').filter({ hasText: '挑战已使用' });
+        await accepted.or(replay).waitFor();
+        return accepted.isVisible();
+      }),
+    );
+    assert.equal(states.filter(Boolean).length, 1);
+    const winner = reviewers[states.indexOf(true)];
+    await winner.bringToFront();
+    const report = await download(winner, '#report');
     assert.equal(report.holderPresentation.address, challenge.holder);
     assert.equal(report.holder, '未验证');
     assert.equal(report.school, '未审批');
-    await verifier.screenshot({
+    await winner.screenshot({
       path: testOutputPath('upgrade-holder-presentation.png'),
       fullPage: true,
     });
+    await sameOrigin.close();
     const desktop = verifier.viewportSize();
     await verifier.setViewportSize({ width: 390, height: 844 });
     assert.ok(await verifier.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -196,6 +218,14 @@ export async function checkUpgradeBrowser(suppliedBrowser) {
     assert.equal(await page.locator('#approve').isDisabled(), true);
     await closeProposalDetails(page);
     await account(1);
+    await click('read-proposal');
+    await page.keyboard.press('Escape');
+    await page.locator('#proposal-drawer').waitFor({ state: 'hidden' });
+    await page.locator('#proposal-drawer-backdrop').waitFor({ state: 'hidden' });
+    assert.equal(
+      await page.locator('#read-proposal').evaluate((button) => button === document.activeElement),
+      true,
+    );
     await click('read-proposal');
     assert.match(
       await page.locator('#proposal-summary').textContent(),

@@ -81,3 +81,103 @@ test('A batch reuses chain facts, preserves input order, then observes a revocat
     await f.close();
   }
 });
+
+test('Mixed institutions and key epochs retain exact single-record judgments', async () => {
+  const f = await fixture({ seed: true });
+  try {
+    const { config, contract, addresses, signers, orgA, orgB } = f;
+    const start = (await f.provider.getBlock('latest')).timestamp;
+    const adapter = new GovernedAdapter(config, artifact.abi, { readProvider: f.rpc });
+    const reason = id('TEST ONLY mixed state');
+    const { verifyPackage } = await import('../upgrade/protocol.js');
+    function packageFor(
+      name,
+      institution,
+      issuer,
+      keyEpoch,
+      previousId = ZeroHash,
+      validUntil = start + 120,
+    ) {
+      return {
+        payload: {
+          schemaVersion: 3,
+          chainId: config.chainId,
+          registryAddress: config.registryAddress,
+          institution,
+          issuer: addresses[issuer].toLowerCase(),
+          keyEpoch,
+          previousId,
+          credentialId: id(name),
+          title: 'TEST ONLY ' + name,
+          holderRef: 'TEST ONLY',
+          validUntil,
+        },
+        salt: id(name + ':salt'),
+      };
+    }
+    async function register(pkg, actor) {
+      const p = pkg.payload;
+      await (
+        await contract
+          .connect(signers[actor])
+          .issue(p.institution, p.credentialId, await commitment(pkg, config), p.validUntil)
+      ).wait();
+    }
+    const old = packageFor('old', orgA, 3, 1);
+    await register(old, 3);
+    const expiresSoon = packageFor('expires', orgB, 4, 1, ZeroHash, start + 15);
+    await register(expiresSoon, 4);
+    await f.govern(1, orgA, { key: addresses[5] });
+    const next = packageFor('next', orgA, 5, 2, old.payload.credentialId);
+    await (
+      await contract
+        .connect(signers[5])
+        .correct(
+          orgA,
+          old.payload.credentialId,
+          next.payload.credentialId,
+          await commitment(next, config),
+          next.payload.validUntil,
+          reason,
+        )
+    ).wait();
+    const missing = packageFor('miss', orgB, 4, 1);
+    await f.rpc.request({ method: 'evm_increaseTime', params: [16] });
+    await f.rpc.request({ method: 'evm_mine', params: [] });
+    const inputs = [old, next, expiresSoon, missing];
+    const expected = [['REPLACED', 'KEY_ROTATED'], [], ['EXPIRED'], ['NOT_REGISTERED']];
+    const single = await Promise.all(inputs.map((pkg) => verifyPackage(pkg, adapter, config)));
+    const batch = await verifyMany(
+      inputs.map((pkg) => JSON.stringify(pkg)),
+      adapter,
+      config,
+    );
+    assert.deepEqual(
+      batch.map((row) => row.report.reasonCodes),
+      expected,
+    );
+    const stable = (report) => ({ ...report, query: { ...report.query, at: null } });
+    assert.deepEqual(
+      batch.map((row) => stable(row.report)),
+      single.map(stable),
+    );
+
+    const read = adapter.readAt.bind(adapter);
+    adapter.readAt = async (...args) => {
+      if (args[2] === next.payload.credentialId) throw new Error('RPC timeout');
+      return read(...args);
+    };
+    const unavailable = await verifyMany(
+      inputs.map((pkg) => JSON.stringify(pkg)),
+      adapter,
+      config,
+    );
+    assert.deepEqual(
+      unavailable.map((row) => row.kind),
+      inputs.map(() => 'unavailable'),
+    );
+    assert.ok(unavailable.every((row) => row.retryable && !('report' in row)));
+  } finally {
+    await f.close();
+  }
+});

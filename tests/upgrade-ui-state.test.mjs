@@ -1,7 +1,12 @@
+import {
+  createHolderChallenge,
+  holderSigningPayload,
+  verifyHolderSignature,
+} from '../upgrade/presentation.js';
 import { bindBatchPanel } from '../upgrade/batch.js';
 import { createGovernanceController } from '../upgrade/governance.js';
 import { createIssuanceController } from '../upgrade/issuance.js';
-import { createVerificationController } from '../upgrade/verification.js';
+import { bindPresentationForm, createVerificationController } from '../upgrade/verification.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -407,6 +412,7 @@ async function boot({ storage = memoryStorage(), overrides = {} } = {}) {
     createIssuanceController,
     bindBatchPanel,
     createVerificationController,
+    bindPresentationForm,
     saltedHash,
     orgAddressBook: () => ({ read: () => [] }),
     walletDiscovery: () => async () => wallet,
@@ -430,6 +436,9 @@ async function boot({ storage = memoryStorage(), overrides = {} } = {}) {
     commitment: async () => HASH,
     verifyPackage: (...args) => behavior.verify(...args),
     acceptHolderPresentation: (...args) => behavior.acceptHolderPresentation(...args),
+    createHolderChallenge,
+    holderSigningPayload,
+    verifyHolderSignature,
     random32: () => OTHER_ID,
     hex: (bytes) => '0x' + Buffer.from(bytes).toString('hex'),
     is32: (value) => /^0x[0-9a-f]{64}$/.test(value) && value !== ZERO,
