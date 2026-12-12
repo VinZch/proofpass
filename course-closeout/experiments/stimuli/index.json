@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "files": {
+    "certificate.png": "19076cc8c3e5cf678ac47061912de430b90fd28178b9f50d299f443848446810",
+    "certificate-resaved.png": "b3d4f3376e37b0adb15f9a3342df25d8c5457185a17379ed2d581a99d5d54f8c",
+    "certificate-watermarked.png": "cb2d268c4b832cf622f0b2091a75c5b90a1036221d2d9bba968b1bba56033015"
+  },
+  "cases": [
+    {
+      "caseId": "SIM-07",
+      "variant": "A",
+      "file": "certificate-resaved.png",
+      "sameDecodedPixels": true,
+      "change": "相同像素，PNG 压缩参数从 2 改为 9",
+      "expectedDisposition": "人工复核"
+    },
+    {
+      "caseId": "SIM-07",
+      "variant": "B",
+      "file": "certificate-watermarked.png",
+      "sameDecodedPixels": false,
+      "change": "增加外边框并添加 TRAINING COPY 水印",
+      "expectedDisposition": "人工复核"
+    }
+  ]
+}

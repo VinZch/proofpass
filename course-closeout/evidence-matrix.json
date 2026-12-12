@@ -1186,5 +1186,13 @@
     ],
     "humanParticipants": 0,
     "sharedScenarios": "course-closeout/experiments/scenarios.json"
+  },
+  "currentImageStimuli": {
+    "caseIds": [
+      "SIM-07A",
+      "SIM-07B"
+    ],
+    "path": "course-closeout/experiments/stimuli/index.json",
+    "humanParticipants": 0
   }
 }
