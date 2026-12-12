@@ -13,7 +13,7 @@ def network_panel():
     address = config['registryAddress']
     assert re.fullmatch(r'0x[0-9a-fA-F]{40}', address)
     assert config['mode'] == 'testnet' and config['chainId'] == 11155111
-    return f'''<div class="section-heading section-head"><div><h2>网络信息</h2><p>查看工作台使用的网络与合约。</p></div></div>
+    return f'''<div class="section-heading section-head"><div><h2>网络信息</h2></div></div>
 <article class="network-card panel"><dl class="network-summary">
 <div><dt>网络</dt><dd id="network-name">Sepolia 测试网</dd></div>
 <div><dt>链 ID</dt><dd id="network-chain">{config['chainId']}</dd></div>

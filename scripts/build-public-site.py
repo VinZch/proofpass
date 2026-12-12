@@ -83,6 +83,7 @@ def require(condition: bool, message: str) -> None:
 
 def public_upgrade_html(source: str, config: dict) -> str:
     """Adapt only the release copy; the original local demo remains intact."""
+    source = re.sub(r' data-sample="[^"]+"', '', source)
     source = source.replace('../ProofPass_跨校证书核验实验室.html#demo-evidence', '#evidence')
     source = source.replace('../ProofPass_跨校证书核验实验室.html', '../index.html')
     source, count = re.subn(r'<div class="sidebar-bottom">.*?</div>', '', source, flags=re.S)

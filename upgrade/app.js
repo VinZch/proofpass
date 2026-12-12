@@ -111,12 +111,16 @@ const transactionLabel = (state) =>
     用户拒绝: '已取消钱包请求',
   })[state] || state;
 const notify = (msg, error = false) => {
+  $('status-line').hidden = !msg;
   $('status').textContent = msg;
   $('status').classList.toggle('error', error);
 };
 const details = (data) => {
   const target = $('details');
-  if (target) target.textContent = json(data);
+  if (target) {
+    target.textContent = json(data);
+    $('technical').hidden = !Object.keys(data ?? {}).length;
+  }
 };
 function invalidField(id, message) {
   $(id).setAttribute('aria-invalid', 'true');
@@ -340,6 +344,7 @@ async function runRead(work, focusOnError) {
 async function run(work) {
   if (busy) return;
   busy = true;
+  $('status-line').hidden = false;
   $('working').hidden = false;
   const controls = [...document.querySelectorAll('button,input,select,textarea')],
     states = controls.map((el) => el.disabled),
@@ -413,6 +418,7 @@ if (local) {
     '备用密钥 2',
     '未授权账户',
   ];
+  $('operation-context').dataset.local = 'true';
   $('operation-context').open = true;
   $('account').hidden = false;
   $('connect').textContent = '连接本机账户';
@@ -498,6 +504,7 @@ const { setPackage, verify, showVerification, query, importCredential } =
     getCurrentPackage: () => pkg,
     setCurrentPackage: (value) => {
       pkg = value;
+      if (pkg && $('history').dataset.method === 'number') selectMethod('file');
     },
     setHistory: (value) => {
       history = value;
@@ -625,6 +632,32 @@ $('refresh').onclick = () =>
   });
 $('issue').onclick = () => run(issue);
 $('verify').onclick = () => runRead(verify, 'verify');
+const methods = [...document.querySelectorAll('[data-method]')];
+function selectMethod(name) {
+  for (const button of methods) {
+    button.setAttribute('aria-pressed', String(button.dataset.method === name));
+  }
+  $('history').dataset.method = name;
+  $('link-panel').open = name === 'link';
+  $('record-lookup').open = name === 'number';
+}
+for (const button of methods) button.onclick = () => selectMethod(button.dataset.method);
+$('package-link').onkeydown = (event) => {
+  if (event.key === 'Enter') $('open-link').click();
+};
+if ($('example').dataset.sample && config.chainId === 11155111) {
+  $('example').hidden = false;
+  $('example').onclick = () => {
+    selectMethod('file');
+    run(() =>
+      importCredential(async () => {
+        const response = await fetch($('example').dataset.sample);
+        if (!response.ok) throw new Error('示例凭证暂不可用');
+        return response.json();
+      }),
+    );
+  };
+}
 const handleFile = (file) =>
   run(() =>
     importCredential(async () => {
@@ -759,7 +792,7 @@ function activateTab(button) {
   const tabTitles = {
     credentials: '签发与更正',
     governance: '机构管理',
-    history: '核验凭证',
+    history: '数字凭证核验',
     evidence: '网络信息',
   };
   const title = tabTitles[button.dataset.tab];
@@ -918,9 +951,4 @@ setInterval(() => {
 }, 1000);
 permissions();
 if (local) await run(connect);
-else
-  notify(
-    config.deploymentStatus === 'deployed'
-      ? '连接钱包进行操作，或导入凭证直接查询。'
-      : '工作台暂未开放，请稍后再试。',
-  );
+else notify(config.deploymentStatus === 'deployed' ? '' : '工作台暂未开放，请稍后再试。');
