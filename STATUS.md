@@ -1,8 +1,16 @@
 # ProofPass 当前状态
 
-更新于 2026-12-03。历史状态和测试口径见 [CHANGELOG.md](CHANGELOG.md)。
+更新于 2026-12-12。历史状态和测试口径见 [CHANGELOG.md](CHANGELOG.md)。
 
-| 范围 | 当前状态 |
+## 2026-12-12 GitHub Pages 发布
+
+`source` 的 `aa6934f` 已发布到 GitHub Pages，资源版本为 `7e3a9bd77851608e`。统一判定、固定区块读取、批量核验和持有人出示会话保护已生效。[远程 CI](https://github.com/VinZch/proofpass/actions/runs/48985313978) · [发布记录](https://github.com/VinZch/proofpass/actions/runs/48985314019) · [线上工作台](https://vinzch.github.io/proofpass/upgrade/)
+
+北京时间 22:29 禁用浏览器缓存完成复验，31 个公开文件与构建清单哈希一致。四例单张查询在 Sepolia 区块 12322865 完成，四例批量查询共用区块 12322866，逐条结论一致。[公开资源清单](deployment/public-site/manifest.json) · [线上核验报告](evidence/sepolia-v3-pages-verification-2026-12-12.json)
+
+## 2026-12-03 历史快照
+
+| 范围 | 当时状态 |
 | --- | --- |
 | 合约源码 | v3 包含提案人撤回、达到阈值时原子执行、失陷密钥版本处置、停用签发地址撤销和撤销时间 |
 | Sepolia | v3 基础版与治理版已部署并初始化签发权限。主业务流程已验收，9 笔业务交易和 1 笔测试 Gas 转账均已达到 `finalized`。见 [部署对照](deployment/DEPLOYMENTS.md) 和 [v3 验收](P0验收记录.md#sepolia-v3-验收2026-12-03) |
@@ -19,6 +27,6 @@
 - 仓库目录迁移、全量前端状态重构、全量 TypeScript 检查及 Solidity 覆盖率门槛属于后续工程事项。
 - W3C VC / EIP-712 互通、治理成员轮换和信任链升级属于后续工作。
 
-## 2026-12-12 实施候选
+## 2026-12-12 本地实施复查
 
-基线源码 `fc1ec06`。本地前端候选读取 Sepolia 的 v3 基础与治理部署。基础凭证格式仍为 v2，治理凭证为 v3 或持有人钱包绑定 v4。北京时间 19:12 在区块 12321949、12321950 重新导入四例，报告保存在[四例导出](evidence/sepolia-v3-four-case-2026-12-12.json)。本轮站点状态为本地候选，线上验收时间沿用上方已发布版本的历史记录。
+基线源码 `fc1ec06`。本地前端候选读取 Sepolia 的 v3 基础与治理部署。基础凭证格式仍为 v2，治理凭证为 v3 或持有人钱包绑定 v4。北京时间 19:12 在区块 12321949、12321950 重新导入四例，报告保存在[四例导出](evidence/sepolia-v3-four-case-2026-12-12.json)。本轮课程候选和现场材料的验收范围见[执行与问题记录](ProofPass_执行与问题记录_2026-12-12.md)。

@@ -1,6 +1,6 @@
 # ProofPass 执行与问题记录
 
-执行依据为 2026 年 12 月 12 日的《ProofPass 详细修改与实施方案》，基线 `fc1ec06`。本地交付快照为 `87365ac`，包含统一判定、读取上下文、工作台控制器、挑战会话保护、课程材料、实验参考实现和批量查询。课程终稿与远程发布验收仍待完成。
+执行依据为 2026 年 12 月 12 日的《ProofPass 详细修改与实施方案》，基线 `fc1ec06`。本地交付快照为 `87365ac`，包含统一判定、读取上下文、工作台控制器、挑战会话保护、课程材料、实验参考实现和批量查询。下文保留本地验收时的记录。GitHub 发布结果见文末，课程终稿验收仍待完成。
 
 ## 已核验的交付
 
@@ -51,3 +51,8 @@
 | RPC 调用次数 | 1,100 | 1,100 | 209 |
 
 最终候选复测中，模拟延迟组相对顺序为 23.79 倍，相对等并发为 3.24 倍。RPC 总量减少至原来的约 19%。在单机构同版本数据中，机构与失陷起点分别只读一次双节点查询。逐条结构比对无差异，三个组每轮均通过。预提交基准的数值保留在候选 Word 报告，运行日期及版本快照见两批原始输出。[最终无延迟](artifacts/test-output/bench/verification-0ms.json) · [最终模拟延迟](artifacts/test-output/bench/verification-12ms.json) · [预提交模拟延迟](artifacts/test-output/bench/precommit/verification-12ms.json)
+
+
+## GitHub 发布补记
+
+北京时间 22:29 完成线上验收。`source` 提交 `aa6934f` 的 CI、Solidity 静态分析和 Pages 发布均通过。验证 31 个公开文件的哈希与部署清单一致。四例分别导入在 Sepolia 区块 12322865 得出预期结论，共同区块 12322866 的批量结果逐条一致。PP-09 已关闭。[发布记录](https://github.com/VinZch/proofpass/actions/runs/48985314019) · [线上复验](evidence/sepolia-v3-pages-verification-2026-12-12.json)

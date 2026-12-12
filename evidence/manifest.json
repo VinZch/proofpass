@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "policy": "evidence/ 只允许 scripts/evidence.mjs record 写入；测试产物写入 artifacts/test-output/。verify 会重算 sha256 并报告改动。",
-  "generatedAt": "2026-12-12T11:14:00.498Z",
+  "generatedAt": "2026-12-12T14:29:57.721Z",
   "files": {
     "browser-chain-desktop.png": {
       "sha256": "2c6312a0725b6e1f694210510915c32739cce856fe4030c0e2fe8dc45e50d24a",
@@ -282,6 +282,13 @@
       "recordedAt": "2026-12-03T14:17:08.049Z",
       "note": "治理版人工生成的独立对照凭证包，可导入 GitHub Pages 复核",
       "commit": "de47586"
+    },
+    "sepolia-v3-pages-verification-2026-12-12.json": {
+      "sha256": "336b907fc43f5fd0d28ba8bced5a5b9a4065c213108e3614c5ea085481de21aa",
+      "size": 9656,
+      "recordedAt": "2026-12-12T14:29:57.712Z",
+      "note": "2026-12-12 22:29 北京时间；GitHub Pages aa6934f，资源版本 7e3a9bd77851608e，31 个公开文件哈希一致；四例单张区块 12322865，批量区块 12322866。",
+      "commit": "aa6934f"
     },
     "showcase.css": {
       "sha256": "511f5b8306180857090be0eef82d3dae064ee8cb621a876b4951a09cd80abcf6",

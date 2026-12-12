@@ -1,0 +1,266 @@
+{
+  "checkedAt": "2026-12-12T14:29:12.822Z",
+  "site": "https://vinzch.github.io/proofpass/",
+  "assetVersion": "7e3a9bd77851608e",
+  "checkedAssets": 31,
+  "reports": [
+    {
+      "input": "01-control.json",
+      "report": {
+        "mode": "testnet",
+        "verdict": "pass",
+        "technicalPass": true,
+        "canPresent": false,
+        "reasonCodes": [],
+        "conclusion": "凭证内容匹配，链上记录有效，签发方状态正常。",
+        "reportVersion": 2,
+        "facts": {
+          "content": "match",
+          "record": "active",
+          "institution": "enabled",
+          "key": "current",
+          "expiry": "valid",
+          "holderBinding": "unbound"
+        },
+        "status": "有效",
+        "integrity": true,
+        "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "credentialId": "0xd3c01b929e36b98255dfcbabac2c8a823c8ef00c921937dad3d15e89d23330f8",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "keyEpoch": 1,
+        "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "institutionEnabled": true,
+        "currentEpoch": 1,
+        "validUntil": 1798896000,
+        "registeredAt": 1796304780,
+        "revokedAt": 0,
+        "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "replacedBy": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "revocationKind": 0,
+        "reasonHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "holder": "未验证",
+        "school": "未审批",
+        "query": {
+          "mode": "testnet",
+          "chainId": 11155111,
+          "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+          "blockNumber": 12322865,
+          "blockHash": "0x60a3cf74fd9e162bc9b7ee0923a9a6a62e67729ec9bad79c75140c6f818d177d",
+          "blockTimestamp": 1797085716,
+          "at": "2026-12-12T14:28:47.881Z"
+        }
+      }
+    },
+    {
+      "input": "02-title-edited.json",
+      "report": {
+        "mode": "testnet",
+        "verdict": "fail",
+        "technicalPass": false,
+        "canPresent": false,
+        "reasonCodes": [
+          "CONTENT_MISMATCH"
+        ],
+        "conclusion": "凭证内容与登记不匹配。",
+        "reportVersion": 2,
+        "facts": {
+          "content": "mismatch",
+          "record": "active",
+          "institution": "enabled",
+          "key": "current",
+          "expiry": "valid",
+          "holderBinding": "unbound"
+        },
+        "status": "有效",
+        "integrity": false,
+        "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "credentialId": "0xd3c01b929e36b98255dfcbabac2c8a823c8ef00c921937dad3d15e89d23330f8",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "keyEpoch": 1,
+        "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "institutionEnabled": true,
+        "currentEpoch": 1,
+        "validUntil": 1798896000,
+        "registeredAt": 1796304780,
+        "revokedAt": 0,
+        "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "replacedBy": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "revocationKind": 0,
+        "reasonHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "holder": "未验证",
+        "school": "未审批",
+        "query": {
+          "mode": "testnet",
+          "chainId": 11155111,
+          "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+          "blockNumber": 12322865,
+          "blockHash": "0x60a3cf74fd9e162bc9b7ee0923a9a6a62e67729ec9bad79c75140c6f818d177d",
+          "blockTimestamp": 1797085716,
+          "at": "2026-12-12T14:28:53.470Z"
+        }
+      }
+    },
+    {
+      "input": "03-original.json",
+      "report": {
+        "mode": "testnet",
+        "verdict": "fail",
+        "technicalPass": false,
+        "canPresent": false,
+        "reasonCodes": [
+          "REPLACED"
+        ],
+        "conclusion": "旧版已被更正版替代。",
+        "reportVersion": 2,
+        "facts": {
+          "content": "match",
+          "record": "replaced",
+          "institution": "enabled",
+          "key": "current",
+          "expiry": "valid",
+          "holderBinding": "unbound"
+        },
+        "status": "已被更正版替代",
+        "integrity": true,
+        "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "credentialId": "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "keyEpoch": 1,
+        "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "institutionEnabled": true,
+        "currentEpoch": 1,
+        "validUntil": 1798896000,
+        "registeredAt": 1796304720,
+        "revokedAt": 1796304744,
+        "previousId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "replacedBy": "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+        "revocationKind": 2,
+        "reasonHash": "0x6898185c7724fe3a8b87faecaa0668be3dfa934b7d2a6111cddaf8441d9ebcb6",
+        "holder": "未验证",
+        "school": "未审批",
+        "query": {
+          "mode": "testnet",
+          "chainId": 11155111,
+          "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+          "blockNumber": 12322865,
+          "blockHash": "0x60a3cf74fd9e162bc9b7ee0923a9a6a62e67729ec9bad79c75140c6f818d177d",
+          "blockTimestamp": 1797085716,
+          "at": "2026-12-12T14:28:58.177Z"
+        }
+      }
+    },
+    {
+      "input": "04-corrected.json",
+      "report": {
+        "mode": "testnet",
+        "verdict": "fail",
+        "technicalPass": false,
+        "canPresent": false,
+        "reasonCodes": [
+          "REVOKED"
+        ],
+        "conclusion": "已撤销。",
+        "reportVersion": 2,
+        "facts": {
+          "content": "match",
+          "record": "revoked",
+          "institution": "enabled",
+          "key": "current",
+          "expiry": "valid",
+          "holderBinding": "unbound"
+        },
+        "status": "已撤销",
+        "integrity": true,
+        "institution": "0xeb90e3cafb94d4482dde8af71c8a8927e8e432dd51da8e823568794746b13bd6",
+        "credentialId": "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+        "issuer": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "keyEpoch": 1,
+        "currentKey": "0xe10ee3abc968b97d93433e716c4622cb403ac751",
+        "institutionEnabled": true,
+        "currentEpoch": 1,
+        "validUntil": 1798896000,
+        "registeredAt": 1796304744,
+        "revokedAt": 1796304816,
+        "previousId": "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+        "replacedBy": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "revocationKind": 1,
+        "reasonHash": "0x0aaf2f0db39e0d7c88332382187834657b739dba5d5e853c92747f71d6378ac5",
+        "holder": "未验证",
+        "school": "未审批",
+        "query": {
+          "mode": "testnet",
+          "chainId": 11155111,
+          "registryAddress": "0xa4381a4ab488a358474211fdc74010c644dba371",
+          "blockNumber": 12322865,
+          "blockHash": "0x60a3cf74fd9e162bc9b7ee0923a9a6a62e67729ec9bad79c75140c6f818d177d",
+          "blockTimestamp": 1797085716,
+          "at": "2026-12-12T14:29:04.205Z"
+        }
+      }
+    }
+  ],
+  "batch": [
+    {
+      "row": 1,
+      "filename": "01-control.json",
+      "credentialId": "0xd3c01b929e36b98255dfcbabac2c8a823c8ef00c921937dad3d15e89d23330f8",
+      "blockNumber": 12322866,
+      "blockHash": "0x76512f6948feac1b8272bc4d46ef681c0e61dccd8d9dda02e84fd61f94d9f3aa",
+      "checkedAt": "2026-12-12T14:29:10.862Z",
+      "content": "match",
+      "record": "active",
+      "reasonCodes": [],
+      "outcome": "evaluated",
+      "verdict": "pass",
+      "manualReview": false
+    },
+    {
+      "row": 2,
+      "filename": "02-title-edited.json",
+      "credentialId": "0xd3c01b929e36b98255dfcbabac2c8a823c8ef00c921937dad3d15e89d23330f8",
+      "blockNumber": 12322866,
+      "blockHash": "0x76512f6948feac1b8272bc4d46ef681c0e61dccd8d9dda02e84fd61f94d9f3aa",
+      "checkedAt": "2026-12-12T14:29:10.862Z",
+      "content": "mismatch",
+      "record": "active",
+      "reasonCodes": [
+        "CONTENT_MISMATCH"
+      ],
+      "outcome": "evaluated",
+      "verdict": "fail",
+      "manualReview": true
+    },
+    {
+      "row": 3,
+      "filename": "03-original.json",
+      "credentialId": "0xb65890f32f360ddc09f0f047e0b93ee97a498cd29cc0e88d1674cee5b90b14ff",
+      "blockNumber": 12322866,
+      "blockHash": "0x76512f6948feac1b8272bc4d46ef681c0e61dccd8d9dda02e84fd61f94d9f3aa",
+      "checkedAt": "2026-12-12T14:29:10.862Z",
+      "content": "match",
+      "record": "replaced",
+      "reasonCodes": [
+        "REPLACED"
+      ],
+      "outcome": "evaluated",
+      "verdict": "fail",
+      "manualReview": true
+    },
+    {
+      "row": 4,
+      "filename": "04-corrected.json",
+      "credentialId": "0x34960ef4154edfbbffcb919466b6caa616e6d69ff3ea68078182182f483ddf0b",
+      "blockNumber": 12322866,
+      "blockHash": "0x76512f6948feac1b8272bc4d46ef681c0e61dccd8d9dda02e84fd61f94d9f3aa",
+      "checkedAt": "2026-12-12T14:29:10.862Z",
+      "content": "match",
+      "record": "revoked",
+      "reasonCodes": [
+        "REVOKED"
+      ],
+      "outcome": "evaluated",
+      "verdict": "fail",
+      "manualReview": true
+    }
+  ]
+}
