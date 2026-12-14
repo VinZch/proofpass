@@ -228,7 +228,15 @@ export function walletDiscovery() {
   window.dispatchEvent(new Event('eip6963:requestProvider'));
   return async () => {
     window.dispatchEvent(new Event('eip6963:requestProvider'));
-    if (wallets.size <= 1) return wallets.keys().next().value ?? window.ethereum;
+    // A lazy extension may inject after the click or miss the initial request.
+    for (const delay of [100, 250, 500, 750]) {
+      if (wallets.size || typeof window.ethereum?.request === 'function') break;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      window.dispatchEvent(new Event('eip6963:requestProvider'));
+    }
+    if (!wallets.size)
+      return typeof window.ethereum?.request === 'function' ? window.ethereum : undefined;
+    if (wallets.size === 1) return wallets.keys().next().value;
     const dialog = document.createElement('dialog');
     dialog.setAttribute('aria-label', '选择钱包');
     let selected;

@@ -590,7 +590,10 @@ async function refresh() {
 async function connect() {
   if (!local) {
     wallet = await selectWallet();
-    if (!wallet) throw new Error('未找到钱包。可直接导入凭证核验。');
+    if (!wallet)
+      throw new Error(
+        '未找到钱包。请在当前浏览器的扩展菜单中检查 MetaMask 是否已启用并允许访问本站，刷新页面后再点「连接钱包」。仅核验无需钱包。',
+      );
     if (!observedWallets.has(wallet)) {
       observedWallets.add(wallet);
       const selected = wallet;
